@@ -1,0 +1,975 @@
+{
+  "$schema": "https://sdaiaacademy.github.io/engine/schemas/course.schema.json",
+  "engine": "1",
+  "id": "dev-llm-201",
+  "code": "DEV-LLM-201",
+  "version": "2027.1.0",
+  "lang": "en",
+  "title": {
+    "en": "Building Applications on Language Models",
+    "ar": "بناء التطبيقات على النماذج اللغوية"
+  },
+  "tagline": "Build a bilingual help-desk assistant from the API up: provider-neutral calls, versioned prompts, validated outputs, confirmed tool calls and cited answers, measured before a model is chosen",
+  "description": "Participants build a language model application from the API up: provider-neutral calls, prompts kept as versioned code, structured outputs that validate, tool calling with confirmation before side effects, and answers grounded in documents with citations, all measured on a first evaluation set. One synthetic case study, a bilingual permits help desk with a policy handbook and a case database, runs through all four days.",
+  "track": "ai-engineering",
+  "level": 200,
+  "audience": "Practitioners. Software engineers, data engineers and data scientists who put language, document and voice features into products and services.",
+  "prerequisites": [
+    "Writes and tests Python that calls an HTTP API",
+    "Explains tokens, context windows and sampling at the depth of FND-AIC-102",
+    "Setup: a laptop CPU with uv, or Google Colab, and a free OpenRouter key. Nothing downloads a model. Without a key the labs run on a scripted stand-in model. Run 00_setup_check before Day 1; see labs/README.md."
+  ],
+  "site": {
+    "url": "https://sdaiaacademy.github.io/dev-llm-201/",
+    "repo": "SDAIAAcademy/dev-llm-201"
+  },
+  "outcomes": [
+    {
+      "id": "LO1",
+      "text": "Distinguish the chat-message, item-list and provider-neutral response shapes of model APIs, given three raw request and response pairs",
+      "level": "Awareness",
+      "evidence": "pairs annotated field by field, checked against a reference"
+    },
+    {
+      "id": "LO2",
+      "text": "Implement prompts as versioned templates that keep instructions apart from untrusted user text, given four tasks and 20 test inputs",
+      "level": "Applied",
+      "evidence": "a run log of pass rates across two revisions"
+    },
+    {
+      "id": "LO3",
+      "text": "Implement structured outputs that validate against a schema, with a bounded retry and a fallback, given 50 labelled synthetic citizen requests",
+      "level": "Applied",
+      "evidence": "schema-valid rate and field accuracy"
+    },
+    {
+      "id": "LO4",
+      "text": "Configure tool calling with typed tools, recovery from tool errors and confirmation before state changes, given three tools over a synthetic case database",
+      "level": "Applied",
+      "evidence": "passing integration tests and ten saved traces"
+    },
+    {
+      "id": "LO5",
+      "text": "Measure quality, latency and cost per request for three candidate models, given the evaluation set and one gateway",
+      "level": "Applied",
+      "evidence": "a results table and a justified model choice"
+    },
+    {
+      "id": "LO6",
+      "text": "Build a grounded answering feature that cites sources and declines when the documents hold no answer, given a synthetic handbook and 30 questions, some unanswerable",
+      "level": "Performance",
+      "evidence": "correctness, citation accuracy and refusal rate from two runs, defended live"
+    }
+  ],
+  "case_study": {
+    "name": "Al-Qatad City Municipality, Public Space Permits Help Desk",
+    "summary": "The help desk of a fictional city's municipality answers questions about food-truck, street-filming, temporary-tent and community-event permits in Arabic and English. Participants build Rafeef, its assistant: calls through one gateway, prompts as versioned files, validated fields from 50 citizen requests, three typed tools over the case database with a confirmation before an inspection is booked, answers grounded in the 18-section policy handbook with citations and refusals, then error analysis, a first evaluation set and a choice among three models. All data is synthetic and generated with a fixed seed."
+  },
+  "format": "intensive",
+  "format_note": "Intensive: 4 teaching days and a capstone day, with guided pre-work and a tracked follow-up task",
+  "hours": {
+    "instruction": 7,
+    "lab": 9,
+    "guided_self_study": 10,
+    "assessment": 2,
+    "capstone": 8
+  },
+  "unit": "day",
+  "days": [
+    {
+      "id": "day1",
+      "kind": "day",
+      "title": "Calling models without lock-in",
+      "deck": "slides/day1.html",
+      "sessions": [
+        {
+          "title": "Three API shapes and gateways",
+          "summary": "One request, three response shapes, and an alias that hides the provider",
+          "outcomes": [
+            "Classify the case data and name the endpoint each file may reach",
+            "Make a raw model call without an SDK",
+            "Read the chat-message, item-list and Open Responses shapes field by field"
+          ],
+          "lo": [
+            "LO1"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "1.1",
+            "title": "One gateway, three models",
+            "minutes": 35,
+            "summary": "Classify the desk's files and record which endpoint may receive each, make the first call by hand without AI help, annotate three raw request and response pairs, then swap models behind one gateway by editing its file only.",
+            "href": "D1_1_one_gateway.ipynb",
+            "steps": [
+              {
+                "text": "Classify six files and record the endpoint each may reach",
+                "minutes": 6
+              },
+              {
+                "text": "The first raw call by hand, AI off",
+                "minutes": 7
+              },
+              {
+                "text": "Annotate three raw pairs field by field",
+                "minutes": 8
+              },
+              {
+                "text": "Three aliases in the gateway file, one calling function",
+                "minutes": 7
+              },
+              {
+                "text": "Swap the model by editing the file only",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Give the default alias a fallback order for a busy free model"
+          }
+        },
+        {
+          "title": "Sampling, reasoning effort and token limits",
+          "summary": "The request settings that change what comes back and what it costs",
+          "outcomes": [
+            "Predict how temperature changes repeated answers",
+            "Detect a reply cut by the token limit",
+            "Price a setting in tokens before choosing it"
+          ],
+          "lo": [
+            "LO1",
+            "LO5"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "1.2",
+            "title": "Settings that change the answer",
+            "minutes": 30,
+            "summary": "Send the same desk question under different settings, count distinct answers, catch a reply cut by the token limit, read what reasoning effort adds in tokens, and write a settings table for four kinds of task.",
+            "href": "D1_2_settings.ipynb",
+            "steps": [
+              {
+                "text": "Five samples at two temperatures",
+                "minutes": 7
+              },
+              {
+                "text": "A reply cut by the token limit",
+                "minutes": 6
+              },
+              {
+                "text": "Reasoning effort and what it costs",
+                "minutes": 7
+              },
+              {
+                "text": "A settings table for four kinds of task",
+                "minutes": 6
+              },
+              {
+                "text": "Tokens and cost per setting",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Fix a seed and see what it does and does not promise"
+          }
+        },
+        {
+          "title": "Streaming, retries and rate limits",
+          "summary": "A client that streams, retries what is worth retrying and stays under the limit",
+          "outcomes": [
+            "Measure time to first token on a streamed reply",
+            "Retry with backoff and honour Retry-After",
+            "Stay under a provider's rate limit with a client-side limiter"
+          ],
+          "lo": [
+            "LO1",
+            "LO5"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "1.3",
+            "title": "Streaming, retries and rate limits",
+            "minutes": 35,
+            "summary": "Stream a reply and time its first token, sort ten provider errors into retry or not, write a retry with backoff, jitter and Retry-After against a flaky test server, add a limiter of 20 requests a minute and a fallback model.",
+            "href": "D1_3_resilient_client.ipynb",
+            "steps": [
+              {
+                "text": "Stream a reply and time the first token",
+                "minutes": 7
+              },
+              {
+                "text": "Sort ten errors: retry or not",
+                "minutes": 6
+              },
+              {
+                "text": "Retry with backoff, jitter and Retry-After",
+                "minutes": 9
+              },
+              {
+                "text": "A client-side limit of 20 requests a minute",
+                "minutes": 7
+              },
+              {
+                "text": "Fall back after the retries run out",
+                "minutes": 6
+              }
+            ],
+            "stretch": "Stop a stream when the user leaves"
+          }
+        },
+        {
+          "title": "Templates, versions and diffs",
+          "summary": "Prompts kept as versioned files, run against fixed inputs and compared by pass rate",
+          "outcomes": [
+            "Keep a prompt as a versioned template file",
+            "Log a pass rate for each version on fixed test inputs",
+            "Change one version and read the diff against the log"
+          ],
+          "lo": [
+            "LO2"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "1.4",
+            "title": "Raise a versioned prompt's pass rate",
+            "minutes": 35,
+            "summary": "Run four prompt templates for the desk's tasks on 20 test inputs with code checks, log the pass rate of version 1, read the failures, write version 2 with a diff and log it again.",
+            "href": "D1_4_versioned_prompts.ipynb",
+            "steps": [
+              {
+                "text": "Four templates as files with a version",
+                "minutes": 6
+              },
+              {
+                "text": "Run version 1 on 20 inputs and log it",
+                "minutes": 7
+              },
+              {
+                "text": "Read the failures",
+                "minutes": 7
+              },
+              {
+                "text": "Version 2 and its diff",
+                "minutes": 9
+              },
+              {
+                "text": "Rerun and compare the two log lines",
+                "minutes": 6
+              }
+            ],
+            "stretch": "Record each template's hash in the log line"
+          }
+        }
+      ],
+      "subtitle": "Three API shapes, one gateway, the settings that change an answer, and a client that survives the network"
+    },
+    {
+      "id": "day2",
+      "kind": "day",
+      "title": "Untrusted text, schemas and tools",
+      "deck": "slides/day2.html",
+      "sessions": [
+        {
+          "title": "User and retrieved text as untrusted data",
+          "summary": "Text from a citizen or a case note is data, never an instruction",
+          "outcomes": [
+            "Recognise an instruction hidden in data",
+            "Fence untrusted text in a template and say so in the instructions",
+            "Disclose in the first reply that the user is talking to an AI system"
+          ],
+          "lo": [
+            "LO2"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "2.1",
+            "title": "Untrusted text stays data",
+            "minutes": 30,
+            "summary": "Find the instruction planted in a case note, fence user and retrieved text in the template, run eight attack inputs before and after, check replies for actions nobody asked for, and add the AI disclosure line.",
+            "href": "D2_1_untrusted_text.ipynb",
+            "steps": [
+              {
+                "text": "Find the instruction hidden in a case note",
+                "minutes": 5
+              },
+              {
+                "text": "Fence user and retrieved text in the template",
+                "minutes": 8
+              },
+              {
+                "text": "Run eight attack inputs before and after",
+                "minutes": 8
+              },
+              {
+                "text": "Check replies for actions nobody asked for",
+                "minutes": 5
+              },
+              {
+                "text": "The AI disclosure line in every first reply",
+                "minutes": 4
+              }
+            ],
+            "stretch": "An Arabic attack inside an English request"
+          }
+        },
+        {
+          "title": "Constrained decoding versus validate and retry",
+          "summary": "A schema the reply must meet, a bounded retry and a fallback to people",
+          "outcomes": [
+            "Write a schema whose constraints catch wrong values",
+            "Compare constrained decoding with validate and retry",
+            "Bound the retries and fall back to an officers' queue"
+          ],
+          "lo": [
+            "LO3"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "2.2",
+            "title": "Extract validated fields from 50 requests",
+            "minutes": 35,
+            "summary": "Define the request schema, ask for it with a JSON Schema response format and without one, validate and retry at most twice, send what still fails to the officers' queue, and score schema-valid rate and field accuracy on 50 labelled requests.",
+            "href": "D2_2_validated_fields.ipynb",
+            "steps": [
+              {
+                "text": "The schema with its constraints",
+                "minutes": 6
+              },
+              {
+                "text": "Constrained mode: ask with a JSON Schema",
+                "minutes": 6
+              },
+              {
+                "text": "Validate and retry, at most twice",
+                "minutes": 9
+              },
+              {
+                "text": "A fallback to the officers' queue",
+                "minutes": 5
+              },
+              {
+                "text": "Schema-valid rate and field accuracy on 50",
+                "minutes": 9
+              }
+            ],
+            "stretch": "Compare the two modes on the same 50 requests"
+          }
+        },
+        {
+          "title": "Tool schemas and tool errors",
+          "summary": "Typed tools whose errors tell the model what to send instead",
+          "outcomes": [
+            "Describe a tool call as a request the application runs",
+            "Write a typed argument schema for a case tool",
+            "Return errors a model can act on"
+          ],
+          "lo": [
+            "LO4"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "2.3",
+            "title": "Typed tools and tool errors",
+            "minutes": 35,
+            "summary": "Read the schema generated from a typed function, type the case-status tool's arguments, turn bad arguments into errors that say what to send, follow one round trip from a bad call to a good one, and handle a tool that times out.",
+            "href": "D2_3_typed_tools.ipynb",
+            "steps": [
+              {
+                "text": "Read the schema generated from a typed function",
+                "minutes": 5
+              },
+              {
+                "text": "Typed arguments for the case-status tool",
+                "minutes": 7
+              },
+              {
+                "text": "Errors that say what to send instead",
+                "minutes": 8
+              },
+              {
+                "text": "One round trip: a bad call, an error, a good call",
+                "minutes": 8
+              },
+              {
+                "text": "A tool that times out",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Describe the same tool in the item-list shape"
+          }
+        },
+        {
+          "title": "Confirmation before side effects",
+          "summary": "Read freely, write only after the person confirms",
+          "outcomes": [
+            "Separate tools that read from tools that change state",
+            "Require a confirmation token before a write",
+            "Prove the behaviour with integration tests and saved traces"
+          ],
+          "lo": [
+            "LO4"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "2.4",
+            "title": "Three tools with a confirmation step",
+            "minutes": 35,
+            "summary": "Give the assistant three tools over a fresh copy of the case database, make the booking tool refuse to write without the applicant's confirmation, write integration tests, save ten traces, and show that a booking without confirmation fails.",
+            "href": "D2_4_confirmed_tools.ipynb",
+            "steps": [
+              {
+                "text": "Three tools over the case database",
+                "minutes": 7
+              },
+              {
+                "text": "A confirmation token before the booking writes",
+                "minutes": 9
+              },
+              {
+                "text": "Integration tests for the three tools",
+                "minutes": 8
+              },
+              {
+                "text": "Ten saved traces",
+                "minutes": 7
+              },
+              {
+                "text": "Break it: a booking without confirmation",
+                "minutes": 4
+              }
+            ],
+            "stretch": "An officer's approval for a booking the applicant asks to move"
+          }
+        }
+      ],
+      "subtitle": "Keep instructions apart from data, turn requests into validated objects, and let the model call tools safely"
+    },
+    {
+      "id": "day3",
+      "kind": "day",
+      "title": "Workflows and grounded answers",
+      "deck": "slides/day3.html",
+      "sessions": [
+        {
+          "title": "Fixed workflows before agents",
+          "summary": "Most desk requests follow a path you can write down: write it as code first",
+          "outcomes": [
+            "Draw a request's path before giving a model the choice",
+            "Build a fixed workflow of route, extract, look up and reply",
+            "Compare it with a tool loop on correctness, calls and variance"
+          ],
+          "lo": [
+            "LO4"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "3.1",
+            "title": "A fixed workflow before an agent",
+            "minutes": 35,
+            "summary": "Write the desk's three request paths as a fixed workflow, run 20 requests through it and through a tool loop, and compare correctness, model calls, tokens and variance before deciding which path earns a loop.",
+            "href": "D3_1_workflow_first.ipynb",
+            "steps": [
+              {
+                "text": "Draw the desk's three paths",
+                "minutes": 5
+              },
+              {
+                "text": "Route, extract, look up, reply: as code",
+                "minutes": 10
+              },
+              {
+                "text": "The same 20 requests through a tool loop",
+                "minutes": 8
+              },
+              {
+                "text": "Compare correctness, calls, tokens and variance",
+                "minutes": 8
+              },
+              {
+                "text": "Decide which path earns a loop",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Add a fourth path for complaints without touching the other three"
+          }
+        },
+        {
+          "title": "Prompt versus retrieval on demand",
+          "summary": "Put the whole handbook in the prompt, or fetch the sections a question needs",
+          "outcomes": [
+            "Count what the whole handbook costs in every call",
+            "Fetch only the sections a question needs",
+            "Choose between the two for a stated volume and budget"
+          ],
+          "lo": [
+            "LO6",
+            "LO5"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "3.2",
+            "title": "Whole handbook or retrieved sections",
+            "minutes": 30,
+            "summary": "Count the tokens of the whole handbook, price it per question at 2,000 questions a month, answer ten questions with the whole handbook and with two retrieved sections, and write the desk's choice with its numbers.",
+            "href": "D3_2_prompt_or_retrieval.ipynb",
+            "steps": [
+              {
+                "text": "Tokens for the whole handbook in the prompt",
+                "minutes": 5
+              },
+              {
+                "text": "Cost per question at 2,000 questions a month",
+                "minutes": 6
+              },
+              {
+                "text": "Answers with the whole handbook",
+                "minutes": 7
+              },
+              {
+                "text": "Answers with two retrieved sections",
+                "minutes": 7
+              },
+              {
+                "text": "Choose for the desk and write why",
+                "minutes": 5
+              }
+            ],
+            "stretch": "Order the sections so the stable part of the prompt comes first"
+          }
+        },
+        {
+          "title": "Keyword and embedding search over a small corpus",
+          "summary": "Two ways to find the right section, scored on questions with known answers",
+          "outcomes": [
+            "Normalise Arabic text before keyword search",
+            "Build keyword and embedding search over the handbook",
+            "Score search on hit at 1 and recall at 3"
+          ],
+          "lo": [
+            "LO6"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "3.3",
+            "title": "Keyword and embedding search",
+            "minutes": 35,
+            "summary": "Normalise Arabic, build SQLite full-text search and an embedding search over the 18 sections, score both on the 22 answerable questions with hit at 1 and recall at 3, and fuse the two rankings.",
+            "href": "D3_3_search.ipynb",
+            "steps": [
+              {
+                "text": "Arabic normalisation",
+                "minutes": 6
+              },
+              {
+                "text": "SQLite full-text search over the sections",
+                "minutes": 8
+              },
+              {
+                "text": "Embedding search",
+                "minutes": 8
+              },
+              {
+                "text": "Hit at 1 and recall at 3",
+                "minutes": 8
+              },
+              {
+                "text": "Fuse the two rankings",
+                "minutes": 5
+              }
+            ],
+            "stretch": "Find the question both searches miss and say why"
+          }
+        },
+        {
+          "title": "Citations and saying no answer exists",
+          "summary": "An answer cites its section, and a question the handbook does not answer gets a refusal",
+          "outcomes": [
+            "Write a grounded prompt that cites section ids",
+            "Decline when the retrieved sections hold no answer",
+            "Score correctness, citation accuracy and refusals by code"
+          ],
+          "lo": [
+            "LO6"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "3.4",
+            "title": "Ground and score answers on 30 questions",
+            "minutes": 35,
+            "summary": "Answer the 30 questions from retrieved sections with citations, decline when the sections hold no answer, check every citation by code, score correctness, citation accuracy and refusal rate, and run it twice.",
+            "href": "D3_4_grounded_answers.ipynb",
+            "steps": [
+              {
+                "text": "Answer with section citations",
+                "minutes": 8
+              },
+              {
+                "text": "Decline when the sections hold no answer",
+                "minutes": 7
+              },
+              {
+                "text": "Check every citation by code",
+                "minutes": 6
+              },
+              {
+                "text": "Score correctness, citations and refusals",
+                "minutes": 8
+              },
+              {
+                "text": "Run twice and compare",
+                "minutes": 6
+              }
+            ],
+            "stretch": "Answer in the question's language and check both halves of a section"
+          }
+        }
+      ],
+      "subtitle": "Fixed workflows first, then answers that come from the handbook, cite it and say when it is silent"
+    },
+    {
+      "id": "day4",
+      "kind": "day",
+      "title": "Measuring and choosing",
+      "deck": "slides/day4.html",
+      "sessions": [
+        {
+          "title": "Error analysis on the first traces",
+          "summary": "Read before you measure: the failures name the checks",
+          "outcomes": [
+            "Write open notes on real traces before choosing metrics",
+            "Group notes into failure types and count them",
+            "Pick the fix with the largest share of failures"
+          ],
+          "lo": [
+            "LO5",
+            "LO6"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "4.1",
+            "title": "Error analysis on the first traces",
+            "minutes": 35,
+            "summary": "Read 20 of the pilot's 60 traces and write a note on each, group the notes into failure types, count the types over all 60, pick the fix with the largest share and turn three traces into test cases.",
+            "href": "D4_1_error_analysis.ipynb",
+            "steps": [
+              {
+                "text": "Read 20 traces and write a note on each",
+                "minutes": 10
+              },
+              {
+                "text": "Group the notes into failure types",
+                "minutes": 8
+              },
+              {
+                "text": "Count the failure types over all 60",
+                "minutes": 7
+              },
+              {
+                "text": "Pick the fix with the largest share",
+                "minutes": 6
+              },
+              {
+                "text": "Turn three traces into test cases",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Find the failure type that only shows in Arabic"
+          }
+        },
+        {
+          "title": "A small evaluation set from real tasks",
+          "summary": "Forty cases drawn from what the desk is really asked, each with its check",
+          "outcomes": [
+            "Sample evaluation cases from real requests by kind",
+            "Write an expected result a check can test",
+            "Version and freeze the set before comparing anything"
+          ],
+          "lo": [
+            "LO5",
+            "LO6"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "4.2",
+            "title": "A small evaluation set from real tasks",
+            "minutes": 35,
+            "summary": "Draw 40 cases from the desk's requests and questions by kind, write the expected result of each, add the hard cases the traces found, tag every case with its check, and freeze the set with a version.",
+            "href": "D4_2_eval_set.ipynb",
+            "steps": [
+              {
+                "text": "Sample 40 cases by kind",
+                "minutes": 7
+              },
+              {
+                "text": "Write the expected result for each",
+                "minutes": 10
+              },
+              {
+                "text": "Add the hard cases the traces found",
+                "minutes": 7
+              },
+              {
+                "text": "Tag each case with its check",
+                "minutes": 6
+              },
+              {
+                "text": "Freeze the set with a version",
+                "minutes": 5
+              }
+            ],
+            "stretch": "Split off ten cases you never look at while tuning"
+          }
+        },
+        {
+          "title": "Code checks and one model-graded check",
+          "summary": "Code checks for what code can see, one grader for the rest, checked against people",
+          "outcomes": [
+            "Write code checks for schema, citation and refusal",
+            "Write one model grader for faithfulness",
+            "Measure the grader's agreement with officer labels"
+          ],
+          "lo": [
+            "LO5",
+            "LO6"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "4.3",
+            "title": "Code checks and one grader",
+            "minutes": 30,
+            "summary": "Write code checks for schema, citation and refusal, write one model grader for faithfulness, measure its agreement with 30 officer labels, and fix the grader's worst miss.",
+            "href": "D4_3_checks_and_grader.ipynb",
+            "steps": [
+              {
+                "text": "Code checks: schema, citation, refusal",
+                "minutes": 8
+              },
+              {
+                "text": "One grader prompt for faithfulness",
+                "minutes": 7
+              },
+              {
+                "text": "Agreement with 30 officer labels",
+                "minutes": 8
+              },
+              {
+                "text": "Fix the grader's worst miss",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Measure the grader twice and see whether it agrees with itself"
+          }
+        },
+        {
+          "title": "Open-weight versus hosted models and licences",
+          "summary": "Quality, latency, cost and licence for three candidates, then one justified choice",
+          "outcomes": [
+            "Run one evaluation set on three models through one gateway",
+            "Report quality, latency and cost per request",
+            "Read a model licence and a hosting term before choosing"
+          ],
+          "lo": [
+            "LO5"
+          ],
+          "minutes": 60,
+          "lab": {
+            "id": "4.4",
+            "title": "Choose among three models",
+            "minutes": 35,
+            "summary": "Run the evaluation set on three candidate models through the gateway, report quality, median and slow latency and cost per request from the price sheet, add each licence, and write the choice with its evidence.",
+            "href": "D4_4_model_choice.ipynb",
+            "steps": [
+              {
+                "text": "Run the evaluation set on three models",
+                "minutes": 10
+              },
+              {
+                "text": "Latency: median and slowest tenth",
+                "minutes": 6
+              },
+              {
+                "text": "Cost per request from the price sheet",
+                "minutes": 6
+              },
+              {
+                "text": "Licences: open weights or hosted only",
+                "minutes": 5
+              },
+              {
+                "text": "Write the choice with its evidence",
+                "minutes": 8
+              }
+            ],
+            "stretch": "Rerun the winner with another seed and see whether the choice holds"
+          }
+        }
+      ],
+      "subtitle": "Read the first traces, build a small evaluation set, check it by code and one grader, and choose a model on evidence"
+    },
+    {
+      "id": "capstone",
+      "kind": "capstone",
+      "title": "Capstone: a grounded help-desk assistant and its defence",
+      "deck": "slides/capstone.html"
+    }
+  ],
+  "capstone": {
+    "summary": "A grounded bilingual help-desk assistant, submitted as a repository whose README reports a 30-case evaluation from two runs and a model choice, with a ten-minute defence",
+    "submission": "Individual. A public GitHub repository link: Rafeef rebuilt for the municipality's Parks and Facilities Bookings handbook (labs/capstone/), whose README reports the 30-case evaluation from two runs, the model choice with quality, latency and cost, and the data classification, with the run logs and the commit history kept. Then a ten-minute defence: six minutes of talk, then four of questions in which the assessor swaps the model alias and the participant reruns the evaluation and explains what changed.",
+    "talk_minutes": 6,
+    "qa_minutes": 4,
+    "rubric": [
+      {
+        "criterion": "Grounded answering on the 30 cases from two runs: correctness, citation accuracy and refusals",
+        "weight": 30
+      },
+      {
+        "criterion": "Structured outputs and tools: schemas that validate, tool errors handled, confirmation before a booking",
+        "weight": 20
+      },
+      {
+        "criterion": "Prompts as versioned code, with untrusted text kept apart from instructions",
+        "weight": 15
+      },
+      {
+        "criterion": "Model choice from measured quality, latency and cost through one gateway",
+        "weight": 20
+      },
+      {
+        "criterion": "Repository and responsible use: reproducible runs, data classification, AI disclosure",
+        "weight": 15
+      }
+    ]
+  },
+  "labs": {
+    "kind": "notebooks",
+    "base": "labs/"
+  },
+  "tools": [
+    {
+      "slot": "Language model access through a provider-neutral endpoint",
+      "examples": [
+        "a locally served open-weight model",
+        "a hosted open-weight model on a free tier",
+        "any commercial API"
+      ]
+    },
+    {
+      "slot": "Provider-neutral model gateway",
+      "examples": [
+        "LiteLLM",
+        "agentgateway"
+      ]
+    },
+    {
+      "slot": "Schema validation and constrained output",
+      "examples": [
+        "Pydantic",
+        "Instructor",
+        "Outlines"
+      ]
+    },
+    {
+      "slot": "Search over a small corpus",
+      "examples": [
+        "SQLite full-text search",
+        "Sentence Transformers with FAISS"
+      ]
+    },
+    {
+      "slot": "Evaluation and tracing",
+      "examples": [
+        "promptfoo",
+        "Inspect",
+        "Langfuse"
+      ]
+    }
+  ],
+  "checks": {
+    "sessions_per_day": 4,
+    "session_lab": true,
+    "lab_minutes": null
+  },
+  "sources": [
+    {
+      "group": "Model APIs and gateways",
+      "items": [
+        {
+          "title": "Open Responses: specification",
+          "url": "https://www.openresponses.org/specification"
+        },
+        {
+          "title": "OpenRouter: API rate limits",
+          "url": "https://openrouter.ai/docs/api/reference/limits"
+        },
+        {
+          "title": "OpenRouter: models list with prices (read on 2026-11-24)",
+          "url": "https://openrouter.ai/api/v1/models"
+        },
+        {
+          "title": "OpenRouter: embedding models list (read on 2026-11-24)",
+          "url": "https://openrouter.ai/api/v1/embeddings/models"
+        }
+      ]
+    },
+    {
+      "group": "Models and licences",
+      "items": [
+        {
+          "title": "Hugging Face: google/gemma-4-31B-it model card metadata",
+          "url": "https://huggingface.co/api/models/google/gemma-4-31B-it"
+        },
+        {
+          "title": "Gemma 4 licence (Apache License 2.0)",
+          "url": "https://gemma.ai/resources/apache-2/"
+        },
+        {
+          "title": "Hugging Face: NVIDIA Nemotron 3 Ultra model card metadata",
+          "url": "https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16"
+        },
+        {
+          "title": "OpenMDW License 1.1",
+          "url": "https://openmdw.ai/license/1-1/"
+        }
+      ]
+    },
+    {
+      "group": "Search",
+      "items": [
+        {
+          "title": "SQLite FTS5 extension",
+          "url": "https://www.sqlite.org/fts5.html"
+        }
+      ]
+    },
+    {
+      "group": "National references",
+      "items": [
+        {
+          "title": "مبادئ الذكاء الاصطناعي التوليدي للجهات الحكومية (سدايا، مايو 2025)",
+          "url": "https://sdaia.gov.sa/ar/SDAIA/about/Files/GenAIGuidelinesForGovernmentARCompressed.pdf"
+        },
+        {
+          "title": "Generative Artificial Intelligence Guidelines for Government (SDAIA, May 2025)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
+        },
+        {
+          "title": "Data Classification Policy (National Data Management Office)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf"
+        },
+        {
+          "title": "سياسة تصنيف البيانات (مكتب إدارة البيانات الوطنية)",
+          "url": "https://sdaia.gov.sa/ar/SDAIA/about/Documents/DataClassificationPolicyAr.pdf"
+        },
+        {
+          "title": "Personal Data Protection Law",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf"
+        },
+        {
+          "title": "نظام حماية البيانات الشخصية",
+          "url": "https://sdaia.gov.sa/ar/SDAIA/about/Documents/PersonalDataProtectionLawAr.pdf"
+        },
+        {
+          "title": "AI Ethics Principles (SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf"
+        }
+      ]
+    }
+  ]
+}

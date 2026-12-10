@@ -1,0 +1,67 @@
+{
+ "shape": "provider-neutral (Open Responses)",
+ "request": {
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "store": false,
+  "input": [
+   {
+    "type": "message",
+    "role": "user",
+    "content": [
+     {
+      "type": "input_text",
+      "text": "Is case QP-2027-0042 ready for its inspection?"
+     }
+    ]
+   }
+  ],
+  "tools": [
+   {
+    "type": "function",
+    "name": "get_case",
+    "description": "Look up one permit case by its case number.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "case_id": {
+       "type": "string",
+       "pattern": "^QP-2027-\\d{4}$"
+      }
+     },
+     "required": [
+      "case_id"
+     ]
+    }
+   }
+  ],
+  "tool_choice": "auto"
+ },
+ "response": {
+  "id": "resp_qatad_0003",
+  "object": "response",
+  "status": "completed",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "output": [
+   {
+    "id": "fc_01",
+    "type": "function_call",
+    "status": "completed",
+    "name": "get_case",
+    "call_id": "call_9a1",
+    "arguments": "{\"case_id\": \"QP-2027-0042\"}"
+   },
+   {
+    "id": "gw_01",
+    "type": "examplegw:route_info",
+    "status": "completed",
+    "provider": "example-host",
+    "region": "example-region"
+   }
+  ],
+  "usage": {
+   "input_tokens": 175,
+   "output_tokens": 19,
+   "total_tokens": 194
+  }
+ }
+}

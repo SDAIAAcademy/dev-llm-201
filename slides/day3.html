@@ -1,0 +1,430 @@
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Day 3 asks two design questions before any code: does this request need a model to decide its steps, and does the model need the whole handbook or a few sections? Then it builds search and grounded answers with citations and refusals. Start with the review question.</p></aside>
+</section>
+
+<section class="slide" id="review-day2" data-label="Checkpoint">
+  <div class="kicker">Review · Day 2</div>
+  <h2>A tool error the model can use</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">The kiosk desk's <code>renewal_status</code> tool receives <code>"MK 218"</code>. Which result gives the model the best chance to recover?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks an exception is the clearest signal, though it ends the loop instead of informing the model">Raise an exception so the loop stops at once</div>
+      <div class="opt" data-why="Believes a generic error is enough for the model to guess the format">Return <code>{"error": "invalid input"}</code></div>
+      <div class="opt" data-ok>An error naming the format, with an example</div>
+      <div class="opt" data-why="Assumes a tool should silently repair input, which hides a mistake the model will repeat">Fix the number quietly and return the status</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A model can only correct what the error message tells it; a format and an example give it both.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Option D is tempting and sometimes acceptable for harmless normalisation, but the model never learns the format and the trace hides the slip. The course's tools return the error and let the model resend.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-label="Session 1"></section>
+
+<section class="slide" id="workflow-or-agent" data-lo="LO4" data-label="Workflow or agent">
+  <div class="kicker">Two designs</div>
+  <h2>In a workflow your code fixes the steps; in an agent the model chooses them</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Fixed workflow</h4><p class="small mb0">Code routes the request, then runs known steps: extract, look up, reply. The model is called where judgement is needed, and nowhere else.</p></div>
+    <div class="card c-coral"><h4>Tool loop (agent)</h4><p class="small mb0">The model sees the tools and decides which to call, in what order, and when to stop. Flexible, and every decision is another call.</p></div>
+  </div>
+  <div class="callout tip small mt"><b>Start with the workflow.</b> Give the model a choice only where the path cannot be written down in advance.</div>
+  <aside class="notes"><p>This follows the common advice from model providers' engineering guides: use the simplest design that works, and add autonomy only when it pays. Ask: which of the desk's requests have a path you could draw on a whiteboard today? Most of them.</p></aside>
+</section>
+
+<section class="slide" id="draw-the-path" data-lo="LO4" data-label="Paths">
+  <div class="kicker">The kiosk desk · an example</div>
+  <h2>Draw each request's path before you give a model the choice</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Route</b>one model call: which kind of request?</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Extract</b>the licence number, by code</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Look up</b>the licence record</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Reply</b>from a template, in the owner's language</div>
+  </div>
+  <table class="t small mt">
+    <tr><th>Kiosk request</th><th>Path</th></tr>
+    <tr><td>"Is my renewal done?"</td><td>route → look up → reply</td></tr>
+    <tr><td>"What are the market's opening hours?"</td><td>route → rule book → answer</td></tr>
+    <tr><td>"I want to dispute my fine"</td><td>route → an officer</td></tr>
+  </table>
+  <aside class="notes"><p>Parallel example: the kiosk desk's paths, not Rafeef's. In Lab 3.1 participants draw Rafeef's own paths. Point out that the router is the only model call on the first path: the facts come from the database and the words from a template.</p></aside>
+</section>
+
+<section class="slide" id="measure-both" data-lo="LO4" data-label="Compare">
+  <div class="kicker">Evidence, not taste</div>
+  <h2>Compare the two designs on the same requests</h2>
+  <table class="t small">
+    <tr><th>Measure</th><th>Why it matters</th></tr>
+    <tr><td>Correctness</td><td>The right path, and the right facts in the reply</td></tr>
+    <tr><td>Model calls</td><td>Each call adds latency and, on a paid route, cost</td></tr>
+    <tr><td>Tokens</td><td>A loop resends the growing history on every call</td></tr>
+    <tr><td>Variance</td><td>How many replies change when you run the same requests again</td></tr>
+  </table>
+  <aside class="notes"><p>The loop's token count grows because every step sends the whole conversation so far, including tool results. Variance matters for testing: a design whose output changes between runs needs more runs before you can trust a score. The stand-in's choices are scripted, so its variance tells you little; with a real model, run twice.</p></aside>
+</section>
+
+<section class="slide" id="when-loop-earns" data-lo="LO4" data-label="When a loop pays">
+  <div class="kicker">When a loop earns its cost</div>
+  <h2>A loop pays when the next step depends on what the last one found</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The order of steps cannot be fixed in advance</li>
+      <li>The number of steps varies with the case</li>
+      <li>A wrong step is cheap and can be undone</li>
+    </ul>
+    <div class="card c-coral flat"><h4>And it still needs</h4><p class="small mb0">A bound on steps, tools that check their inputs, confirmation before writes, and saved traces. Day 2's rules apply inside the loop.</p></div>
+  </div>
+  <aside class="notes"><p>An example of a path that might earn a loop at the kiosk desk: an owner whose licence, stall transfer and unpaid fine interact, where the next lookup depends on the last result. Even then, the writes stay behind a confirmation.</p></aside>
+</section>
+
+<section class="slide" id="check-workflow" data-label="Checkpoint">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which design?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">On 20 kiosk requests, a workflow and a tool loop are both right on every status question. The loop used three times the model calls. What do you ship for status questions?</p>
+    <div class="opts">
+      <div class="opt" data-why="Assumes flexibility is worth paying for even when the path never changes">The loop, since it can handle requests nobody planned for</div>
+      <div class="opt" data-ok>The workflow: equally right, fewer calls, testable steps</div>
+      <div class="opt" data-why="Thinks equal correctness on one sample means the designs are interchangeable in cost too">Either: the scores are the same, so it does not matter</div>
+      <div class="opt" data-why="Believes a larger model fixes a design question">The loop, with a larger model to cut the number of calls</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> When the path is known, a model choosing it adds calls and variance and buys nothing.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Use option A to say where the loop can still sit: as a fallback for requests the router cannot place, behind the same bounds.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-3-1" data-auto="lab" data-lab="3.1">
+  <aside class="notes"><p>Lab 3.1 uses the first 20 requests and a fresh copy of the case database. Common slips: letting the router's free text decide the path (map unknown labels to an officer), extracting the case number with a model when a regular expression is exact, and counting the loop's calls from the replies only. Stand-in numbers are scripted; the handbook path's answers depend on the simple reference search, which Session 3 improves.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-label="Session 2"></section>
+
+<section class="slide" id="debrief-3-1" data-lo="LO4" data-label="Debrief">
+  <div class="kicker">After Lab 3.1</div>
+  <h2>Where each design went wrong</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>The workflow</h4><p class="small mb0">Lookups and bookings were right by construction. Its misses sat on the handbook path, where the answer depends on finding the right section.</p></div>
+    <div class="card c-coral flat"><h4>The loop</h4><p class="small mb0">Read what it did with cancellations and complaints: did it call a tool it had no reason to call?</p></div>
+  </div>
+  <aside class="notes"><p>Ask for the table from two participants, one with a key if possible, and name the provider next to each. On the stand-in the loop looked up the case for complaints and cancellations instead of handing them to an officer, and could not answer fee questions without a case number: scripted behaviour, but the kind of drift real loops show. The handbook path's misses lead straight into this session.</p></aside>
+</section>
+
+<section class="slide" id="whole-or-sections" data-lo="LO6" data-label="Two options">
+  <div class="kicker">Grounding</div>
+  <h2>Send the whole rule book, or only the sections a question needs</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>The whole book in every prompt</h4><p class="small mb0">Nothing to search, nothing to miss. Every question pays for every section, and long prompts are slower.</p></div>
+    <div class="card c-cyan"><h4>Retrieved sections</h4><p class="small mb0">Short prompts, low cost. The answer can be no better than the search: a missed section is a wrong answer.</p></div>
+  </div>
+  <aside class="notes"><p>Retrieval on demand is what people usually mean by RAG. Long context windows make the first option possible for small documents; the question is cost, latency and accuracy at the desk's volume. Rafeef's handbook has 18 sections; participants measure both in Lab 3.2.</p></aside>
+</section>
+
+<section class="slide" id="count-the-cost" data-lo="LO5" data-label="Cost">
+  <div class="kicker">The kiosk desk · illustrative</div>
+  <h2>Price both at the volume you expect, from the provider's price list</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat"><div class="big">$6.56</div><div class="lbl">a month, whole rule book (6,400 tokens)</div></div>
+    <div class="stat"><div class="big">$0.86</div><div class="lbl">a month, two sections (700 tokens)</div></div>
+    <div class="stat"><div class="big">$64.16</div><div class="lbl">a month, whole book at 400 sections</div></div>
+  </div>
+  <p class="small mt">5,000 questions a month, 80 output tokens each, at the paid price of <code>gemma-31b</code> in the course's price sheet (read 2026-11-24).</p>
+  <aside class="notes"><p>The kiosk desk's sizes and volume are illustrative inputs; the arithmetic is in labs/_tools/slide_numbers.py and the prices in labs/data/price_sheet.json, read from OpenRouter's models list on 2026-11-24. The point: at small volume the whole book can be cheap enough, and the decision turns on accuracy and growth. Do not give Rafeef's numbers: participants measure them.</p></aside>
+</section>
+
+<section class="slide" id="tokens-from-usage" data-lo="LO5" data-label="Counting tokens">
+  <div class="kicker">Counting what you pay for</div>
+  <h2>Count tokens from the response's usage, not by counting words</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="python"><code class="language-python">r = G.chat(messages, alias="gemma-31b")
+r.input_tokens, r.output_tokens
+# what the provider billed for this call</code></pre>
+    <ul class="bullets">
+      <li>Tokenizers split Arabic and English differently, and differ between models</li>
+      <li>The same handbook costs a different number of tokens on each model</li>
+      <li>Reasoning tokens are billed as output, though you never see them</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Words-times-a-factor estimates are fine for a first guess and wrong for a budget. The stand-in estimates tokens from characters, so its counts are scripted; with a key, compare models. Reasoning tokens came up on Day 1.</p></aside>
+</section>
+
+<section class="slide" id="stable-prefix" data-lo="LO5" data-label="Prompt order">
+  <div class="kicker">Order matters</div>
+  <h2>Put what never changes first, the question last</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Rules</b>the same for every question</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Sources</b>the same when the whole book is sent</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Question</b>different every time</div>
+  </div>
+  <p class="small mt">Some providers cache a prompt's repeated beginning and bill it at a lower rate or answer it faster. A stable prefix also makes prompts easier to compare in a diff.</p>
+  <aside class="notes"><p>Whether a cache applies, and at what discount, depends on the provider and the model; check the provider's documentation before counting on it. The course's labs do not rely on any cache discount. The stretch in Lab 3.2 measures how much of two prompts is shared from the start.</p></aside>
+</section>
+
+<section class="slide" id="check-retrieval" data-label="Checkpoint">
+  <div class="kicker">Checkpoint</div>
+  <h2>Whole book or sections?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">With two retrieved sections the kiosk assistant answers fewer questions right than with the whole rule book. Reading the misses, the right section was not among the two in each case. What do you change first?</p>
+    <div class="opts">
+      <div class="opt" data-why="Blames the model for an answer it could not give from the sections it received">Use a larger model for the answers</div>
+      <div class="opt" data-why="Thinks a firmer prompt can make up for missing source text">Tell the model to answer more carefully</div>
+      <div class="opt" data-why="Treats the comparison as settled before fixing what caused the gap">Switch to the whole rule book for good</div>
+      <div class="opt" data-ok>Improve the search, then compare again</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> An answer cannot be right when its section was not retrieved; the search sets the ceiling.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Option C is a defensible decision for a small book, but only after you know whether a better search closes the gap; Session 3 measures that.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-3-2" data-auto="lab" data-lab="3.2">
+  <aside class="notes"><p>Lab 3.2 uses the 22 answerable questions and the course's simple keyword search. Common slips: pricing with the free route (zero) instead of the paid price, mixing up per-million and per-token prices, and choosing without writing the numbers down. The choice can go either way; what is graded in the capstone is that the numbers support it.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-label="Session 3"></section>
+
+<section class="slide" id="debrief-3-2" data-lo="LO6" data-label="Debrief">
+  <div class="kicker">After Lab 3.2</div>
+  <h2>Which way did your numbers point?</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>Cost</h4><p class="small mb0">At the desk's volume the gap between the designs is real but small in money. Check your monthly figures against your neighbour's.</p></div>
+    <div class="card c-coral flat"><h4>Accuracy</h4><p class="small mb0">The retrieval design lost points on questions whose section the simple search missed. That is this session's work.</p></div>
+  </div>
+  <aside class="notes"><p>Ask two participants for their choice and the sentence that justifies it. Both choices are acceptable if the numbers support them. The simple search missed several fee questions: name them now, because Session 3 starts from them.</p></aside>
+</section>
+
+<section class="slide" id="two-searches" data-lo="LO6" data-label="Two searches">
+  <div class="kicker">Two ways to find a section</div>
+  <h2>Keywords match words; embeddings match meaning</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Keyword search (BM25)</h4><p class="small mb0">Ranks sections that share rare words with the question. Exact on numbers, names and codes; blind to synonyms.</p></div>
+    <div class="card c-cyan"><h4>Embedding search</h4><p class="small mb0">Turns texts into vectors and ranks by similarity. Finds paraphrases and, with a multilingual model, other languages; can miss an exact code.</p></div>
+  </div>
+  <div class="callout tip small mt"><b>Use both.</b> Their errors differ, so a fused ranking usually beats either one.</div>
+  <aside class="notes"><p>SQLite's FTS5 gives BM25 ranking with no extra service, which is enough for a corpus of this size. The embedding route in gateway.toml is a free hosted model; the stand-in replaces it with hashed character groups, which match spellings, not meanings: say so whenever stand-in numbers are compared.</p></aside>
+</section>
+
+<section class="slide" id="arabic-text" data-lo="LO6" data-label="Arabic text">
+  <div class="kicker">Arabic before search</div>
+  <h2>Fold Arabic spellings on both sides before you match</h2>
+  <table class="t small">
+    <tr><th>Variant</th><th>Example</th><th>Folded to</th></tr>
+    <tr><td>Hamza on alif</td><td><span class="ar">إلغاء · أسواق</span></td><td><span class="ar">الغاء · اسواق</span></td></tr>
+    <tr><td>Taa marbuta</td><td><span class="ar">المظلة</span></td><td><span class="ar">المظله</span></td></tr>
+    <tr><td>Alif maqsura</td><td><span class="ar">المبنى</span></td><td><span class="ar">المبني</span></td></tr>
+    <tr><td>Diacritics, tatweel</td><td><span class="ar">رُخْصَة · رخـصة</span></td><td><span class="ar">رخصه</span></td></tr>
+    <tr><td>Arabic-Indic digits</td><td><span class="ar">MK-٠٢١٨</span></td><td>MK-0218</td></tr>
+  </table>
+  <aside class="notes"><p>Folding loses a little meaning and gains many matches; for search it is the right trade. One thing folding does not fix: the definite article and attached prefixes stay part of the word, so a keyword search for one form misses the other. Light stemming or an embedding model helps there; participants meet it in the lab.</p></aside>
+</section>
+
+<section class="slide" id="fts5" data-lo="LO6" data-label="FTS5">
+  <div class="kicker">Keyword search in SQLite</div>
+  <h2>FTS5 builds the index and ranks with BM25</h2>
+  <pre class="code s" data-file="python · kiosk rule book"><code class="language-python">con.execute("""CREATE VIRTUAL TABLE rules USING fts5(
+    sid UNINDEXED, body,
+    tokenize = 'unicode61 remove_diacritics 2')""")
+con.executemany("INSERT INTO rules VALUES (?, ?)",
+                [(sid, fold(text)) for sid, text in RULE_BOOK])
+con.execute("""SELECT sid FROM rules WHERE rules MATCH ?
+               ORDER BY bm25(rules) LIMIT 3""", ('"awning" OR "shade"',))</code></pre>
+  <aside class="notes"><p>The unicode61 tokenizer splits on spaces and punctuation and can remove diacritics; the other folds are applied by your code before indexing and before querying. bm25() returns lower values for better matches, so order ascending. Quote each word in the MATCH string, or FTS5 reads some words as operators.</p></aside>
+</section>
+
+<section class="slide" id="search-metrics" data-lo="LO6" data-label="Metrics">
+  <div class="kicker">Measure the search on its own</div>
+  <h2>Hit at 1 and recall at 3, on questions whose sections you know</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Question's section</th><th>Top three found</th></tr>
+      <tr><td>MR-04</td><td><b>MR-04</b>, MR-09, MR-01</td></tr>
+      <tr><td>MR-12</td><td>MR-02, <b>MR-12</b>, MR-30</td></tr>
+      <tr><td>MR-07</td><td><b>MR-07</b>, MR-08, MR-06</td></tr>
+      <tr><td>MR-21</td><td>MR-03, MR-05, MR-11</td></tr>
+    </table>
+    <div class="stack">
+      <div class="stat"><div class="big">0.50</div><div class="lbl">hit at 1: first result right in 2 of 4</div></div>
+      <div class="stat"><div class="big">0.75</div><div class="lbl">recall at 3: section in the top three in 3 of 4</div></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Four illustrative kiosk questions; the arithmetic is in labs/_tools/slide_numbers.py. Recall at 3 matters most when the answer prompt gets three sections; hit at 1 matters when it gets one. Measuring the search alone tells you whether a wrong answer was the search's fault or the model's.</p></aside>
+</section>
+
+<section class="slide" id="fusion" data-lo="LO6" data-label="Fusion">
+  <div class="kicker">Combining rankings</div>
+  <h2>Reciprocal rank fusion rewards sections both searches rank well</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Section</th><th>Keywords</th><th>Embeddings</th><th>Score</th></tr>
+      <tr><td>MR-12</td><td>3rd</td><td>1st</td><td>0.0323</td></tr>
+      <tr><td>MR-04</td><td>1st</td><td>4th</td><td>0.0320</td></tr>
+      <tr><td>MR-09</td><td>2nd</td><td>not found</td><td>0.0161</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>Score: the sum of 1 / (60 + rank) over the lists</li>
+      <li>No scores to calibrate: only ranks</li>
+      <li>A section found by one search still counts, lower</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The constant 60 comes from the paper that introduced reciprocal rank fusion and is the usual default. Illustrative kiosk ranks; the arithmetic is in labs/_tools/slide_numbers.py.</p></aside>
+</section>
+
+<section class="slide" id="check-search" data-label="Checkpoint">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why did the search miss?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">An owner asks in Arabic about <span class="ar">رسوم المظلة</span>. The keyword search returns nothing from the section that begins <span class="ar">الرسوم السنوية للمظلات</span>, though the topic is the same. What is the most likely cause?</p>
+    <div class="opts">
+      <div class="opt" data-ok>Its words carry the article and other forms</div>
+      <div class="opt" data-why="Thinks diacritics are the only Arabic variation a search must handle">The section was indexed with diacritics</div>
+      <div class="opt" data-why="Assumes BM25 cannot rank Arabic text at all">BM25 does not work on Arabic text at all</div>
+      <div class="opt" data-why="Blames the volume of text rather than how the words are written">The rule book is too long for a keyword search</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <span class="ar">الرسوم</span> and <span class="ar">المظلات</span> are different tokens from <span class="ar">رسوم</span> and <span class="ar">المظلة</span> unless something strips or matches the forms.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Remedies: light stemming that strips the article, prefix queries in FTS5, or an embedding search fused with the keyword one.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-3-3" data-auto="lab" data-lab="3.3">
+  <aside class="notes"><p>Lab 3.3 indexes both language halves of each section. Common slips: folding the passages but not the question, FTS5 syntax errors from unquoted words, and counting the same section twice in a top three. Stand-in embeddings are hashed character groups; with a key the embedding route is a real model and the comparison changes.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-label="Session 4"></section>
+
+<section class="slide" id="debrief-3-3" data-lo="LO6" data-label="Debrief">
+  <div class="kicker">After Lab 3.3</div>
+  <h2>The misses that both searches share</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>Different errors</h4><p class="small mb0">Each search missed questions the other found; fusion kept the better of each.</p></div>
+    <div class="card c-coral flat"><h4>Shared errors</h4><p class="small mb0">Where both missed, read the question and the section side by side: the reason is usually in how a word is written.</p></div>
+  </div>
+  <aside class="notes"><p>On Rafeef's handbook, the shared misses were fee questions: two sections talk about fees, and Arabic questions lose matches to the article. Ask who ran the embedding route with a key and whether real embeddings closed the gap; note the provider.</p></aside>
+</section>
+
+<section class="slide" id="grounded-prompt" data-lo="LO6" data-label="Grounded prompt">
+  <div class="kicker">Answering from sources</div>
+  <h2>A grounded prompt: sources in marked blocks, rules that say how to use them</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="kiosk prompt (excerpt)"><code class="language-text">[system]
+Answer only from the rule book extracts.
+Cite each extract you used as {MR-07}.
+If they do not answer, say so and name
+the desk's phone line.
+[user]
+&lt;extract ref="MR-07"&gt;…&lt;/extract&gt;
+&lt;extract ref="MR-12"&gt;…&lt;/extract&gt;
+Owner's question: …</code></pre>
+    <ul class="bullets">
+      <li>Every claim points to a section a person can open</li>
+      <li>Retrieved text is untrusted too: Day 2's fence applies</li>
+      <li>Saying "not in the sources" is an answer, not a failure</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The kiosk prompt uses its own markup and citation style on purpose; Lab 3.4 has participants write Rafeef's, with its own section ids and refusal marker. The marker should be something code can detect exactly.</p></aside>
+</section>
+
+<section class="slide" id="check-citations-by-code" data-lo="LO6" data-label="Citations">
+  <div class="kicker">Citations are claims</div>
+  <h2>Check every citation in code before the answer goes out</h2>
+  <table class="t small">
+    <tr><th>Check</th><th>Catches</th></tr>
+    <tr><td>Each cited id is one of the sections the prompt gave</td><td>A made-up section, or one from memory</td></tr>
+    <tr><td>Each number in the answer appears in a cited section</td><td>A fee or a limit taken from somewhere else</td></tr>
+    <tr><td>An answer that is not a refusal cites something</td><td>An answer from general knowledge</td></tr>
+  </table>
+  <aside class="notes"><p>These checks are cheap, exact and run on every answer. They do not prove the answer is faithful in every word; Day 4 adds a model grader for that, measured against an officer's labels.</p></aside>
+</section>
+
+<section class="slide" id="refusals" data-lo="LO6" data-label="Refusals">
+  <div class="kicker">Saying no answer exists</div>
+  <h2>Score refusals both ways: the right ones and the wrong ones</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Correct refusal</h4><p class="small mb0">The rule book does not answer, and the assistant says so and names the human route.</p></div>
+    <div class="card c-coral"><h4>False refusal</h4><p class="small mb0">The answer is in the sections, and the assistant declines anyway. An assistant that refuses everything scores perfectly on the first number.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>The worst case</b> is neither: an unanswerable question answered with confidence from a section that looks close.</div>
+  <aside class="notes"><p>Report correct refusals among the unanswerable questions and false refusals among the answerable ones, separately. The evaluation sets in Day 4 and in the capstone include unanswerable cases for this reason.</p></aside>
+</section>
+
+<section class="slide" id="newer-rules" data-lo="LO6" data-label="Superseded text">
+  <div class="kicker">When sources disagree</div>
+  <h2>Tell the model what to do when one section replaces another</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Kiosk owner</span>What is the annual awning fee?</div>
+      <div class="msg ai bad"><span class="who">Assistant</span>The awning fee is the amount in last year's schedule {MR-08}.</div>
+    </div>
+    <ul class="bullets">
+      <li>Rule books keep old sections next to new ones</li>
+      <li>Retrieval may return both; the older may match the question better</li>
+      <li>A rule in the prompt, a check in code, and a note to the book's owner</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The kiosk example is generic on purpose. Do not tell participants which of Rafeef's sections replaces which; Lab 3.4's notebook leads them to it after scoring. The lasting fix is the handbook owner's: remove or mark the superseded section.</p></aside>
+</section>
+
+<section class="slide" id="two-runs" data-lo="LO6" data-label="Two runs">
+  <div class="kicker">One run is an anecdote</div>
+  <h2>Run the whole set twice and report both</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>At temperature above zero, answers vary between runs</li>
+      <li>Even at zero, some routes are not fully deterministic</li>
+      <li>Report both runs and the questions that changed, not the better run</li>
+    </ul>
+    <div class="card c-coral flat"><h4>The capstone asks for this</h4><p class="small mb0">The 30-case evaluation is reported from two runs, with the spread between them.</p></div>
+  </div>
+  <aside class="notes"><p>A difference between two designs smaller than the spread between two runs of the same design is not a difference. The stand-in is nearly deterministic, so its spread is near zero; real models are not.</p></aside>
+</section>
+
+<section class="slide" id="check-grounded" data-label="Checkpoint">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which number is missing?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">A kiosk assistant reports: correct refusals 100% on the unanswerable questions, citations valid on every answer. What else must the report show before anyone trusts it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks speed is the next concern, before whether the answerable questions were answered">The median and slowest latency of all the answers</div>
+      <div class="opt" data-why="Assumes a second model's opinion is needed before basic counts are complete">A model grader's opinion of each answer</div>
+      <div class="opt" data-why="Believes the size of the rule book is a quality measure">How many sections the rule book has</div>
+      <div class="opt" data-ok>Its false refusals on answerable questions</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> An assistant that declines everything has perfect refusals and valid citations, and helps nobody.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. The two reported numbers are both satisfied by an assistant that always says "not in the sources".</p></aside>
+</section>
+
+<section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
+  <aside class="notes"><p>Graded lab: correctness, citation accuracy and refusals from two runs are the evidence for LO6, and the capstone's grounded answering criterion builds on it. Common slips: a refusal marker the code cannot detect, a citation check that only looks at the format, comparing Arabic answers without folding, and reporting the better of two runs. The full set needs about 90 requests; quick mode runs 12 questions. Stand-in answers are scripted.</p></aside>
+</section>
+
+<!-- ======================= CLOSE ======================= -->
+<section class="slide" id="wrap-up" data-label="Wrap-up">
+  <div class="kicker">Day 3 · three things to keep</div>
+  <h2>Fix the path, measure the search, check the answer</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Workflows first</h4><p class="small mb0">Code for known paths; a loop only where the path depends on what it finds.</p></div>
+    <div class="card c-cyan"><h4>Search sets the ceiling</h4><p class="small mb0">Fold Arabic, use two searches, fuse them, measure hit at 1 and recall at 3.</p></div>
+    <div class="card c-coral"><h4>Grounded answers</h4><p class="small mb0">Citations checked in code, refusals scored both ways, two runs reported.</p></div>
+  </div>
+  <aside class="notes"><p>Lab 3.4 debrief here: ask which fee the stale answers gave, which section they cited, and which section says it replaces another. Ask who found the section whose English and Arabic halves disagree, and who they would report it to: the senior permits officer who owns the handbook.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next">
+  <div class="kicker">Before Day 4</div>
+  <h2>Tomorrow: measuring Rafeef, and choosing its model</h2>
+  <ul class="bullets">
+    <li>Guided study (60 minutes): finish Lab 3.4 and keep its run files</li>
+    <li>Read the Parks and Facilities Bookings handbook in <code>labs/capstone/</code>: the capstone starts tomorrow</li>
+    <li>Write down three ways you have seen Rafeef fail this week</li>
+  </ul>
+  <aside class="notes"><p>The third bullet seeds Day 4's error analysis: participants compare their list with what the pilot traces show. Remind them that Day 4's Lab 4.4 runs three models and needs quick mode on the free tier.</p></aside>
+</section>

@@ -1,0 +1,68 @@
+{
+ "shape": "chat-message (Chat Completions)",
+ "request": {
+  "model": "google/gemma-4-31b-it:free",
+  "temperature": 0,
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are Rafeef, the permits help desk assistant."
+   },
+   {
+    "role": "user",
+    "content": "Is case QP-2027-0042 ready for its inspection?"
+   }
+  ],
+  "tools": [
+   {
+    "type": "function",
+    "function": {
+     "name": "get_case",
+     "description": "Look up one permit case by its case number.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "case_id": {
+        "type": "string",
+        "pattern": "^QP-2027-\\d{4}$"
+       }
+      },
+      "required": [
+       "case_id"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "response": {
+  "id": "chatcmpl-qatad-0001",
+  "object": "chat.completion",
+  "model": "google/gemma-4-31b-it:free",
+  "choices": [
+   {
+    "index": 0,
+    "finish_reason": "tool_calls",
+    "message": {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call_7f2",
+       "type": "function",
+       "function": {
+        "name": "get_case",
+        "arguments": "{\"case_id\": \"QP-2027-0042\"}"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 182,
+   "completion_tokens": 21,
+   "total_tokens": 203
+  }
+ }
+}

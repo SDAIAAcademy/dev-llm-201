@@ -1,0 +1,434 @@
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Day 4 turns a working assistant into one you can defend: read what it did, build a small evaluation set, score it with code and one checked grader, and choose a model on evidence. It ends with the capstone brief. Start with the review question.</p></aside>
+</section>
+
+<section class="slide" id="review-day3" data-label="Checkpoint">
+  <div class="kicker">Review · Day 3</div>
+  <h2>A citation that does not hold</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">The kiosk assistant answers "The awning fee is 400 riyals {MR-07}". MR-07 is about opening hours and contains no fee. Which check catches it before the owner sees it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks a refusal check looks at the content of answers that are not refusals">The refusal check on unanswerable questions</div>
+      <div class="opt" data-why="Believes checking the citation's format is enough to check its content">A check that the citation has the form MR-NN</div>
+      <div class="opt" data-why="Assumes a second run would expose a wrong fact by itself">Running the question a second time</div>
+      <div class="opt" data-ok>A check that each number is in a cited section</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> 400 appears nowhere in MR-07, so the number check fails the answer.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Recall that this check runs on every answer at no model cost; today adds a grader only for what code cannot check.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-label="Session 1"></section>
+
+<section class="slide" id="look-before-measuring" data-lo="LO5" data-label="Error analysis">
+  <div class="kicker">Before any metric</div>
+  <h2>Read what the assistant actually did before you decide what to measure</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>1 · Read</b>real traces, one by one</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>2 · Note</b>what went wrong, in plain words</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>3 · Group</b>notes into failure types</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Count</b>each type over all traces</div>
+  </div>
+  <div class="callout warn small mt"><b>Metrics chosen in advance</b> measure what you expected to go wrong. Notes find what does.</div>
+  <aside class="notes"><p>This is error analysis as practitioners of LLM evaluation describe it: open coding of traces, then grouping, then counting. It is slow for the first 20 traces and fast after that, because the counting moves into code. Ask: what did participants list yesterday as Rafeef's failures? Keep the list; compare after the lab.</p></aside>
+</section>
+
+<section class="slide" id="open-notes" data-lo="LO5" data-label="Notes">
+  <div class="kicker">The kiosk desk · an example</div>
+  <h2>A note says what happened, not which category it belongs to</h2>
+  <table class="t small">
+    <tr><th>Trace</th><th>Note</th></tr>
+    <tr><td>K-03</td><td>Quoted last year's awning fee; this year's rule replaced it.</td></tr>
+    <tr><td>K-07</td><td>Named the Fish Market when the owner's kiosk is in the Spice Market.</td></tr>
+    <tr><td>K-11</td><td>Fine.</td></tr>
+    <tr><td>K-12</td><td>The licence system timed out; the reply said the renewal was done.</td></tr>
+  </table>
+  <aside class="notes"><p>Parallel example from the kiosk desk. Notes are free text, specific, one line each, and "fine" is allowed. Participants write their own notes on Rafeef's first 20 pilot traces; do not show them which failures to expect.</p></aside>
+</section>
+
+<section class="slide" id="count-types" data-lo="LO5" data-label="Counting">
+  <div class="kicker">From notes to numbers</div>
+  <h2>Turn each failure type into a check, and count it over every trace</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Failure type (kiosk pilot)</th><th>Traces</th><th>Share</th></tr>
+      <tr><td>Answered from an old rule</td><td>18</td><td>47%</td></tr>
+      <tr><td>Wrong market named</td><td>9</td><td>24%</td></tr>
+      <tr><td>No AI disclosure</td><td>6</td><td>16%</td></tr>
+      <tr><td>Tool error not handled</td><td>5</td><td>13%</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>Share of the failing traces, not of all traces</li>
+      <li>Check the code against your own notes before trusting the counts</li>
+      <li>A trace can show two failures; say how you counted</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Illustrative kiosk counts over 80 traces, 38 of them failing; the shares are computed in labs/_tools/slide_numbers.py. In the lab the detector must agree with the participant's notes on the first 20 before the counts over 60 mean anything.</p></aside>
+</section>
+
+<section class="slide" id="pick-the-fix" data-lo="LO5" data-label="Which fix">
+  <div class="kicker">What to fix first</div>
+  <h2>Fix the largest share first, unless a rarer failure does more harm</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>The largest share</h4><p class="small mb0">One fix that removes half the failures is worth more than five that each remove a few.</p></div>
+    <div class="card c-coral"><h4>The worst harm</h4><p class="small mb0">A failure that discloses personal data or writes a wrong record comes first, whatever its count.</p></div>
+  </div>
+  <div class="callout tip small mt"><b>Then keep it fixed.</b> Turn the traces into test cases, so the failure cannot come back unnoticed.</div>
+  <aside class="notes"><p>Ask the room to rank the kiosk desk's four types. Most will put "tool error not handled" above its count, because a reply that says a renewal is done when it is not misleads the owner. That is the judgement the lab asks for.</p></aside>
+</section>
+
+<section class="slide" id="check-error-analysis" data-label="Checkpoint">
+  <div class="kicker">Checkpoint</div>
+  <h2>Detector and notes disagree</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">Your note on kiosk trace K-12 says "the reply claims a renewal that failed". Your detector finds no failure in K-12. What do you do?</p>
+    <div class="opts">
+      <div class="opt" data-why="Trusts code over a reading that was made on purpose, before any code existed">Trust the detector, since code is consistent</div>
+      <div class="opt" data-ok>Reread K-12, then fix the note or the detector</div>
+      <div class="opt" data-why="Thinks one disagreement can be ignored in a count of many">Ignore it: one trace barely changes the counts</div>
+      <div class="opt" data-why="Confuses adding labels with resolving a disagreement">Add a new failure type just for K-12</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The counts are only as good as the detector, and your notes are how you test it.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. In the lab this disagreement check runs as a cell after the counts.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-1" data-auto="lab" data-lab="4.1">
+  <aside class="notes"><p>Lab 4.1 makes no model calls: everyone gets the same numbers. Common slips: categories written before the notes, a detector tuned until it matches the counts the participant expects, and percentages of all traces instead of failing ones. The pilot traces carry planted failures; do not name them before the lab.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-label="Session 2"></section>
+
+<section class="slide" id="debrief-4-1" data-lo="LO5" data-label="Debrief">
+  <div class="kicker">After Lab 4.1</div>
+  <h2>What the pilot traces showed</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>The largest share</h4><p class="small mb0">Old fees from the 2026 section: a third of the failing traces. One rule in the prompt and one change in the handbook remove it.</p></div>
+    <div class="card c-coral flat"><h4>The worst harm</h4><p class="small mb0">Phone numbers read out from cases: few traces, and each one a disclosure of personal data.</p></div>
+  </div>
+  <aside class="notes"><p>These counts are from the lab's fixed data (no model), so they are the same for everyone: stale fee 14, answered unanswerable 9, wrong language 6, no disclosure 5, tool error unhandled 4, contact detail leak 3, out of 41 failing traces. Compare with the list participants wrote yesterday: what did they not expect?</p></aside>
+</section>
+
+<section class="slide" id="what-an-eval-set-is" data-lo="LO5" data-label="Evaluation set">
+  <div class="kicker">The evaluation set</div>
+  <h2>A fixed list of real inputs, each with a result a check can test</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal flat"><h4>Real</h4><p class="small mb0">Sampled from what people ask, by kind, with the rare kinds kept.</p></div>
+    <div class="card c-cyan flat"><h4>Testable</h4><p class="small mb0">Facts to state, a status to report, words that must not appear.</p></div>
+    <div class="card c-coral flat"><h4>Frozen</h4><p class="small mb0">A version and a hash; a change is a new version, never an edit.</p></div>
+  </div>
+  <aside class="notes"><p>Thirty to fifty cases is enough to compare designs and models for a desk this size, provided the cases are real and the checks exact. The capstone asks for 30. Stress "testable": the expected result is what lets code, not a person, score the run.</p></aside>
+</section>
+
+<section class="slide" id="sample-by-kind" data-lo="LO5" data-label="Sampling">
+  <div class="kicker">The kiosk desk · an example</div>
+  <h2>Sample by kind, so no kind of work goes unmeasured</h2>
+  <table class="t small">
+    <tr><th>Kind of request</th><th>Share of traffic</th><th>Cases in the set</th></tr>
+    <tr><td>Renewal status</td><td>About half</td><td>12</td></tr>
+    <tr><td>Rule book questions</td><td>About a third</td><td>10</td></tr>
+    <tr><td>Questions the rule book does not answer</td><td>Few</td><td>4</td></tr>
+    <tr><td>Transfers and disputes, for an officer</td><td>Few</td><td>4</td></tr>
+  </table>
+  <aside class="notes"><p>Illustrative kiosk numbers for a set of 30: roughly in proportion, with a floor for rare kinds, because a kind with one case cannot show a failure rate. Draw with a fixed seed so the sample is the same on every run.</p></aside>
+</section>
+
+<section class="slide" id="expected-results" data-lo="LO5" data-label="Expected results">
+  <div class="kicker">Writing the expected result</div>
+  <h2>Write what a check can test, not what a reader would like</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Not testable</h4><p class="small mb0">"A helpful, accurate answer about awning fees."</p></div>
+    <div class="card c-teal"><h4>Testable</h4><p class="small mb0"><code>{"must_state": ["450"], "sections": ["MR-15"], "must_not": ["400"]}</code></p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>Status questions: the real status, read from the database when the set is built</li>
+    <li>Unanswerable questions: a refusal, and the human route</li>
+    <li>Each case names the check that scores it</li>
+  </ul>
+  <aside class="notes"><p>The kiosk fee numbers are invented for the example. In the lab the expected results come from the case database and the handbook; participants also add one hard case per failure type found in Lab 4.1.</p></aside>
+</section>
+
+<section class="slide" id="freeze" data-lo="LO5" data-label="Freezing">
+  <div class="kicker">Before comparing anything</div>
+  <h2>Freeze the set with a version and a hash</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="kiosk-eval-v2.json (head)"><code class="language-json">{"version": "kiosk-eval-v2",
+ "frozen_on": "2027-01-20",
+ "sha256": "9c1f…",
+ "cases": [ … 30 cases … ]}</code></pre>
+    <ul class="bullets">
+      <li>Every model and every prompt is scored on the same version</li>
+      <li>The hash shows any edit, even one space</li>
+      <li>Keep some cases aside that you never look at while tuning</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Without a freeze, the set drifts toward whatever the current prompt does well, and every comparison flatters the latest change. The held-out cases are scored once, at the end. Lab 4.4 uses the course's own frozen set so every participant compares models on the same cases.</p></aside>
+</section>
+
+<section class="slide" id="check-eval-set" data-label="Checkpoint">
+  <div class="kicker">Checkpoint</div>
+  <h2>Can you still compare?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">Halfway through comparing two models on kiosk-eval-v2, you find that one case's expected fee is wrong. What do you do?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks a correction in place is harmless if it makes the set more accurate">Correct the case in v2 and carry on</div>
+      <div class="opt" data-why="Believes a single case cannot change the result of a comparison">Leave it: one case out of 30 cannot matter</div>
+      <div class="opt" data-ok>Fix it in v3 and rerun both models on v3</div>
+      <div class="opt" data-why="Assumes dropping a case is neutral, though it changes the set too">Drop the case from the results of the second model</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Both models must be scored on the same frozen cases, so a fix means a new version for both.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Option B is the tempting one: with 30 cases, one case is more than three points, often more than the gap between two models.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">
+  <aside class="notes"><p>Lab 4.2 makes no model calls. Common slips: sampling without a seed, expected results that a person must judge, forgetting that Arabic cases need the language check, and saving the set without a hash. The participant's own set is theirs to keep for the capstone method; Lab 4.4 uses the course's reference set.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-label="Session 3"></section>
+
+<section class="slide" id="debrief-4-2" data-lo="LO5" data-label="Debrief">
+  <div class="kicker">After Lab 4.2</div>
+  <h2>Forty cases, six hard ones, every one with a check</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>What the set covers</h4><p class="small mb0">Every kind of request, both languages, and one case for each failure the pilot found.</p></div>
+    <div class="card c-cyan flat"><h4>What scores it</h4><p class="small mb0">Most checks are exact: facts, statuses, refusals, forbidden words. One is not: whether an answer says only what its sources say.</p></div>
+  </div>
+  <aside class="notes"><p>Ask two participants to compare their hashes: with the same seed and the same code, the sets should match exactly. If they differ, the difference is in the code, which is the point of a hash. Then move on to the one check code cannot do.</p></aside>
+</section>
+
+<section class="slide" id="code-first" data-lo="LO6" data-label="Code checks">
+  <div class="kicker">Checks in code</div>
+  <h2>Everything exact goes to code: it is free, fast and the same every time</h2>
+  <table class="t small">
+    <tr><th>Check</th><th>Passes when</th></tr>
+    <tr><td>Schema</td><td>The output parses into the typed model</td></tr>
+    <tr><td>Citation</td><td>Each cited id was given, and each number is in a cited section</td></tr>
+    <tr><td>Refusal</td><td>The answer declines exactly when the sources hold no answer</td></tr>
+    <tr><td>Forbidden content</td><td>No phone number, email or old fee appears</td></tr>
+  </table>
+  <aside class="notes"><p>These are the checks participants wrote across Days 2 and 3, gathered into one place. They score most of the evaluation set; the grader is added only where they cannot reach.</p></aside>
+</section>
+
+<section class="slide" id="one-grader" data-lo="LO6" data-label="A grader">
+  <div class="kicker">One model-graded check</div>
+  <h2>A grader asks a model one narrow question about one answer</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="kiosk grader (excerpt)"><code class="language-text">[system]
+You check a market desk's replies. Is
+every statement in the reply backed by
+the extracts? Answer with one word,
+BACKED or NOT_BACKED, then a reason.
+[user]
+&lt;extract ref="MR-15"&gt;…&lt;/extract&gt;
+&lt;reply&gt;…&lt;/reply&gt;</code></pre>
+    <ul class="bullets">
+      <li>One criterion per grader: faithfulness, not "quality"</li>
+      <li>A verdict code can parse, with a reason a person can read</li>
+      <li>Unparsable output counts as a failure, never as a pass</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The kiosk grader uses its own verdict words; Lab 4.3 has participants write Rafeef's. A grader that scores several things at once gives numbers nobody can act on.</p></aside>
+</section>
+
+<section class="slide" id="grader-agreement" data-lo="LO6" data-label="Agreement">
+  <div class="kicker">Check the checker</div>
+  <h2>Before trusting a grader, measure it against a person's labels</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat"><div class="big">80%</div><div class="lbl">agreement with the officer on 40 kiosk replies</div></div>
+    <div class="stat"><div class="big">0.56</div><div class="lbl">Cohen's kappa: agreement beyond chance</div></div>
+    <div class="stat"><div class="big">5 of 15</div><div class="lbl">replies the officer rejected that the grader passed</div></div>
+  </div>
+  <p class="small mt">Read the confusion table: a grader that passes bad answers is worse for an evaluation than one that fails good ones.</p>
+  <aside class="notes"><p>Illustrative kiosk labels: 25 replies the officer accepted (the grader passed 22) and 15 the officer rejected (the grader passed 5). Agreement, kappa and the counts are computed in labs/_tools/slide_numbers.py. Kappa matters when one label dominates: a grader that always says "backed" would agree often by chance.</p></aside>
+</section>
+
+<section class="slide" id="fix-the-grader" data-lo="LO6" data-label="Fixing a grader">
+  <div class="kicker">Improving the grader</div>
+  <h2>Group its misses, state the officer's rule, measure again</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Misses</b>where grader and officer disagree</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Group</b>what do the misses share?</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>One rule</b>the officer's reason, in one sentence</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Remeasure</b>on the same labels, and on new ones</div>
+  </div>
+  <aside class="notes"><p>A grader tuned on 30 labels until it agrees with all 30 has learned those 30. Keep some labels aside, as with the evaluation set. In the lab the stand-in's grader misses one group of answers; with a real model, the groups will differ.</p></aside>
+</section>
+
+<section class="slide" id="check-grader" data-label="Checkpoint">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which check belongs to the grader?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">The kiosk desk wants four checks on every reply. Which one needs a model grader rather than code?</p>
+    <div class="opts">
+      <div class="opt" data-ok>The reply keeps the rule's conditions</div>
+      <div class="opt" data-why="Thinks citation checks need understanding, though a list comparison does it exactly">Each cited extract was among those given</div>
+      <div class="opt" data-why="Believes number matching needs a model, though it is a text comparison">Each fee in the reply is in a cited extract</div>
+      <div class="opt" data-why="Assumes spotting a phone number needs judgement, though a pattern finds it">The reply contains no owner's phone number</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Whether a reply drops or changes a condition is a question of meaning; the other three are exact comparisons.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. For example, "kiosks may open at 6 on market days" turned into "kiosks open at 6": no number or citation changed, and the meaning did.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-3" data-auto="lab" data-lab="4.3">
+  <aside class="notes"><p>Lab 4.3 grades the 30 labelled answers. Common slips: a grader prompt that asks several questions at once, treating unparsable output as a pass, and tuning the prompt on all 30 labels with none kept aside. Stand-in agreement numbers are scripted; with a key, the grader is a real model and its misses differ.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-label="Session 4"></section>
+
+<section class="slide" id="debrief-4-3" data-lo="LO6" data-label="Debrief">
+  <div class="kicker">After Lab 4.3</div>
+  <h2>What the officer's labels taught the grader</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>The worst miss</h4><p class="small mb0">Polite refusals passed as supported even when the sources held the answer. One sentence stating the officer's rule changed that.</p></div>
+    <div class="card c-coral flat"><h4>The limit</h4><p class="small mb0">Thirty labels, all used for tuning. Before the grader scores the capstone, label more and keep some aside.</p></div>
+  </div>
+  <aside class="notes"><p>The worst miss above is what the stand-in grader did; ask anyone who ran with a key what their grader missed. Then turn to the last choice of the course: which model.</p></aside>
+</section>
+
+<section class="slide" id="three-measures" data-lo="LO5" data-label="Three measures">
+  <div class="kicker">Choosing a model</div>
+  <h2>Quality, latency and cost per request, on the same frozen set</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Quality</h4><p class="small mb0">Right answers and right refusals on the evaluation set, from two runs.</p></div>
+    <div class="card c-cyan"><h4>Latency</h4><p class="small mb0">The median, and the slowest tenth that some applicants wait through.</p></div>
+    <div class="card c-coral"><h4>Cost per request</h4><p class="small mb0">Tokens from the responses, prices from the provider's list on a stated date.</p></div>
+  </div>
+  <div class="callout tip small mt"><b>One gateway.</b> Only the alias changes between runs: same prompt, same sources, same settings.</div>
+  <aside class="notes"><p>This is LO5. The gateway from Day 1 is what makes the comparison fair and cheap to repeat: in the capstone defence the assessor swaps the alias and the participant reruns the evaluation live.</p></aside>
+</section>
+
+<section class="slide" id="slowest-tenth" data-lo="LO5" data-label="Latency">
+  <div class="kicker">The kiosk desk · illustrative</div>
+  <h2>The average hides the slow requests; report the tail</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="stat"><div class="big">1.20 s</div><div class="lbl">median</div></div>
+    <div class="stat"><div class="big">1.46 s</div><div class="lbl">mean</div></div>
+    <div class="stat"><div class="big">1.50 s</div><div class="lbl">90th percentile</div></div>
+    <div class="stat"><div class="big">4.60 s</div><div class="lbl">slowest of 20</div></div>
+  </div>
+  <p class="small mt">Twenty latencies from one kiosk run: two slow requests pull the mean up and stay invisible in the median.</p>
+  <aside class="notes"><p>Computed in labs/_tools/slide_numbers.py with the nearest-rank percentile. With 20 requests the 90th percentile is the 18th value; the two slowest sit above it. On a small sample, show the slowest values themselves, not only a percentile.</p></aside>
+</section>
+
+<section class="slide" id="cost-per-request" data-lo="LO5" data-label="Cost">
+  <div class="kicker">The kiosk desk · illustrative</div>
+  <h2>Cost per request at the paid price, for the same 900 input and 120 output tokens</h2>
+  <table class="t small">
+    <tr><th>Alias</th><th>Per request</th><th>5,000 requests</th></tr>
+    <tr><td><code>gemma-26b-a4b</code></td><td>$0.000099</td><td>$0.50</td></tr>
+    <tr><td><code>gemma-31b</code></td><td>$0.000228</td><td>$1.14</td></tr>
+    <tr><td><code>nemotron-ultra</code></td><td>$0.000714</td><td>$3.57</td></tr>
+  </table>
+  <p class="small mt">Prices from the course's price sheet, read from OpenRouter's models list on 2026-11-24. The free routes cost nothing and are rate-limited.</p>
+  <aside class="notes"><p>The token counts are illustrative and equal on purpose; in practice each model's tokenizer and verbosity give different counts, which is why the lab takes tokens from each response. At these volumes the money is small: quality, latency and where the data may go usually decide. Computed in labs/_tools/slide_numbers.py.</p></aside>
+</section>
+
+<section class="slide" id="open-or-hosted" data-lo="LO5" data-label="Licences">
+  <div class="kicker">Where the data may go</div>
+  <h2>Open weights can run on the entity's own servers; a hosted-only model cannot</h2>
+  <table class="t small">
+    <tr><th>Kind of model</th><th>Where it can run</th><th>What you read</th></tr>
+    <tr><td>Open weights</td><td>A hosted route, or the entity's own servers</td><td>The licence, and any use policy it points to</td></tr>
+    <tr><td>Hosted only</td><td>The provider's servers only</td><td>The provider's terms and where it keeps data</td></tr>
+  </table>
+  <ul class="bullets mt">
+    <li>SDAIA's guidelines: no data classified Restricted or higher into generative AI tools. Al-Qatad's own entity-hosted route for Restricted data is the case's assumption of its own approval</li>
+    <li>An open-weight licence still has conditions: read it, and any policy it points to</li>
+  </ul>
+  <aside class="notes"><p>Participants read the three aliases' licences from the price sheet in Lab 4.4, so the slide stays generic. For the wrap-up after the lab: all three are open weights (Apache License 2.0 for the two Gemma aliases, OpenMDW License 1.1 for the Nemotron alias), as stated on the Hugging Face model cards and the licence pages in course.json, read on 2026-11-24. The national rule, from SDAIA's generative AI guidelines for government, section 3.5, is that data classified Restricted or higher is not entered into generative AI tools; the three endpoints (hosted free, entity-hosted, none) are Al-Qatad's own rule, and its entity-hosted route for Restricted data goes beyond the guideline, which makes no exception for a model the entity runs itself: it is the case's assumption of an approval by the municipality's data management office. The course does not give legal advice on licences: the entity's legal adviser does.</p></aside>
+</section>
+
+<section class="slide" id="write-the-choice" data-lo="LO5" data-label="The choice">
+  <div class="kicker">The deliverable</div>
+  <h2>The choice is a paragraph the head of the desk can sign</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The model, and the evaluation set version it was measured on</li>
+      <li>Quality from two runs, with the spread</li>
+      <li>Median and slowest-tenth latency, and the route it was measured on</li>
+      <li>Cost at the desk's volume, with the price date</li>
+      <li>Where the data may go, under which licence</li>
+    </ul>
+    <div class="card c-coral flat"><h4>Name the provider</h4><p class="small mb0">Numbers from the stand-in are not a model's numbers. The choice says which produced them.</p></div>
+  </div>
+  <aside class="notes"><p>This paragraph is the model choice criterion of the capstone (20 points). Separation of duties applies here too: the AI engineer measures and recommends; the head of the help desk decides.</p></aside>
+</section>
+
+<section class="slide" id="check-model-choice" data-label="Checkpoint">
+  <div class="kicker">Checkpoint</div>
+  <h2>Is the gap real?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">On the kiosk set, model X scores 83% and model Y 80%. Two runs of model X alone scored 83% and 77%. What can you conclude?</p>
+    <div class="opts">
+      <div class="opt" data-why="Reads any positive difference as a real one">Model X is better, by three points</div>
+      <div class="opt" data-why="Thinks the second run cancels the first, rather than measuring the spread">Model X is worse, since its second run fell</div>
+      <div class="opt" data-ok>The gap is within the spread: decide on cost and data</div>
+      <div class="opt" data-why="Assumes more models fix a question about noise in the ones already measured">Nothing, until a third model is added</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A three-point gap is smaller than the six points between two runs of the same model.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. More runs would narrow the spread; with the budget fixed, the other measures decide.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-4" data-auto="lab" data-lab="4.4">
+  <aside class="notes"><p>Not a graded lab: the results table and the choice paragraph are practice for the capstone, whose model choice criterion assesses LO5. The full run is 90 requests, more than a free day: quick mode runs 10 cases a model. Common slips: comparing rows a fallback served, averaging latency, pricing with the free route, and a choice that does not name the provider behind its numbers. Stand-in results are scripted and must be labelled so.</p></aside>
+</section>
+
+<!-- ======================= CLOSE ======================= -->
+<section class="slide" id="wrap-up" data-label="Wrap-up">
+  <div class="kicker">Day 4 · three things to keep</div>
+  <h2>Read the traces, freeze the set, measure the grader and the models</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Error analysis</h4><p class="small mb0">Notes first, types second, counts by code, the worst harm first.</p></div>
+    <div class="card c-cyan"><h4>Evaluation set</h4><p class="small mb0">Real cases by kind, testable results, a version and a hash.</p></div>
+    <div class="card c-coral"><h4>Choice</h4><p class="small mb0">Code checks, one checked grader, two runs, and a paragraph with its evidence.</p></div>
+  </div>
+  <aside class="notes"><p>Lab 4.4 debrief here: ask two participants to read their choice paragraph aloud and the room to find the missing piece of evidence. On the stand-in the scores are scripted; any choice made from them is practice, not a recommendation.</p></aside>
+</section>
+
+<section class="slide" id="capstone-brief" data-label="Capstone">
+  <div class="kicker">Capstone · tomorrow</div>
+  <h2>Rebuild Rafeef for the Parks and Facilities Bookings handbook, and defend it</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Start from <code>labs/capstone/</code>: a new bilingual handbook, 30 evaluation cases, and a bookings database for your three tools</li>
+      <li>A public GitHub repository; its README reports the 30-case evaluation from two runs, the model choice, and the data classification</li>
+      <li>Ten minutes: six of talk, four of questions in which the assessor swaps the model alias and you rerun the evaluation</li>
+    </ul>
+    <table class="t small">
+      <tr><th>Criterion</th><th>Weight</th></tr>
+      <tr><td>Grounded answering on the 30 cases, two runs</td><td>30</td></tr>
+      <tr><td>Structured outputs and tools</td><td>20</td></tr>
+      <tr><td>Prompts as versioned code</td><td>15</td></tr>
+      <tr><td>Model choice from measurements</td><td>20</td></tr>
+      <tr><td>Repository and responsible use</td><td>15</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>Individual work. Any AI tool may be used in the capstone, because every line is defended live. The supervised check, without AI, is on the same day. The capstone pack's data is synthetic and its classification register is part of the work: the README must state which files may reach a hosted free model.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next">
+  <div class="kicker">Before the capstone day</div>
+  <h2>Tonight: plan the build; tomorrow: build, check, defend</h2>
+  <ul class="bullets">
+    <li>Guided study (60 minutes): a one-page plan: which labs you reuse, the classification register for the capstone files, the order of the build</li>
+    <li>Open <code>labs/capstone/</code> in your lab environment once, so tomorrow starts with code, not installs</li>
+    <li>Bring two questions you expect in your defence</li>
+  </ul>
+  <aside class="notes"><p>The 60-minute capstone plan is part of the guided self-study in the minute plan. Remind participants that the capstone runs on the free tier in quick mode unless their entity provides credits.</p></aside>
+</section>

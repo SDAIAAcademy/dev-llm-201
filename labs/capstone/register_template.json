@@ -1,0 +1,45 @@
+{
+ "note": "Fill in the classification level of each file (Public, Restricted, Secret, Top Secret) and the endpoint that may receive it under the case's own rule (hosted-free, entity-hosted, none).",
+ "files": {
+  "handbook/": {
+   "level": null,
+   "endpoint": null,
+   "why": null
+  },
+  "bookings.sqlite: bookings": {
+   "level": null,
+   "endpoint": null,
+   "why": null
+  },
+  "bookings.sqlite: applicants": {
+   "level": null,
+   "endpoint": null,
+   "why": null
+  },
+  "bookings.sqlite: slots": {
+   "level": null,
+   "endpoint": null,
+   "why": null
+  },
+  "bookings.sqlite: audit": {
+   "level": null,
+   "endpoint": null,
+   "why": null
+  },
+  "requests.jsonl": {
+   "level": null,
+   "endpoint": null,
+   "why": null
+  },
+  "eval_cases.jsonl": {
+   "level": null,
+   "endpoint": null,
+   "why": null
+  },
+  "your run logs and traces": {
+   "level": null,
+   "endpoint": null,
+   "why": null
+  }
+ }
+}

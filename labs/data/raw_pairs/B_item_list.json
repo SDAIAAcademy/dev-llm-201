@@ -1,0 +1,51 @@
+{
+ "shape": "item-list (Responses)",
+ "request": {
+  "model": "google/gemma-4-31b-it:free",
+  "store": false,
+  "instructions": "You are Rafeef, the permits help desk assistant.",
+  "input": [
+   {
+    "role": "user",
+    "content": "How long is a food truck permit valid?"
+   }
+  ],
+  "reasoning": {
+   "effort": "low"
+  }
+ },
+ "response": {
+  "id": "resp_qatad_0002",
+  "object": "response",
+  "status": "completed",
+  "model": "google/gemma-4-31b-it:free",
+  "output": [
+   {
+    "id": "rs_01",
+    "type": "reasoning",
+    "summary": []
+   },
+   {
+    "id": "msg_01",
+    "type": "message",
+    "role": "assistant",
+    "status": "completed",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "A food truck permit is valid for 12 months.",
+      "annotations": []
+     }
+    ]
+   }
+  ],
+  "usage": {
+   "input_tokens": 64,
+   "output_tokens": 77,
+   "total_tokens": 141,
+   "output_tokens_details": {
+    "reasoning_tokens": 64
+   }
+  }
+ }
+}

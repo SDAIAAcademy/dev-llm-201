@@ -1,0 +1,30 @@
+{"id": "Q01", "language": "en", "question": "How long is a food truck permit valid?", "must_state": ["12 months"], "sections": ["PH-02"], "answerable": true}
+{"id": "Q02", "language": "en", "question": "How much does a street filming permit cost per day?", "must_state": ["350"], "sections": ["PH-16"], "answerable": true}
+{"id": "Q03", "language": "ar", "question": "كم رسوم تصريح الفعالية المجتمعية؟", "must_state": ["900"], "sections": ["PH-16"], "answerable": true}
+{"id": "Q04", "language": "en", "question": "How many days before an event must I apply for a community event permit?", "must_state": ["15 working days"], "sections": ["PH-05"], "answerable": true}
+{"id": "Q05", "language": "en", "question": "What is the largest temporary tent I can get a permit for?", "must_state": ["200 square metres"], "sections": ["PH-04"], "answerable": true}
+{"id": "Q06", "language": "ar", "question": "متى تحتاج الخيمة إلى شهادة إنشائية من مهندس؟", "must_state": ["100"], "sections": ["PH-04"], "answerable": true}
+{"id": "Q07", "language": "en", "question": "Can I get my fee back if I cancel after the permit is issued?", "must_state": ["no fee is refunded"], "sections": ["PH-11"], "answerable": true}
+{"id": "Q08", "language": "en", "question": "What is the charge if I cancel before the permit is issued?", "must_state": ["50"], "sections": ["PH-11"], "answerable": true}
+{"id": "Q09", "language": "ar", "question": "كم يومًا لدي للتظلم بعد رفض الطلب؟", "must_state": ["30"], "sections": ["PH-12"], "answerable": true}
+{"id": "Q10", "language": "en", "question": "What does the status needs_documents mean?", "must_state": ["upload the missing documents"], "sections": ["PH-10"], "answerable": true}
+{"id": "Q11", "language": "en", "question": "What is the late fee for renewing a food truck permit after it expires?", "must_state": ["200"], "sections": ["PH-13"], "answerable": true}
+{"id": "Q12", "language": "ar", "question": "هل يمكن التصوير بجوار بوابة مدرسة؟", "must_state": ["أيام الدراسة"], "sections": ["PH-03"], "answerable": true}
+{"id": "Q13", "language": "en", "question": "How long does a decision on a complete application take?", "must_state": ["7 working days"], "sections": ["PH-07"], "answerable": true}
+{"id": "Q14", "language": "ar", "question": "كم يستغرق البت في الطلب المكتمل؟", "must_state": ["10 أيام عمل"], "sections": ["PH-07"], "answerable": true}
+{"id": "Q15", "language": "en", "question": "When must amplified sound stop at a community event?", "must_state": ["midnight"], "sections": ["PH-05"], "answerable": true}
+{"id": "Q16", "language": "en", "question": "Which documents do I need for a food truck permit?", "must_state": ["vehicle registration", "food safety certificate", "health certificate"], "sections": ["PH-02"], "answerable": true}
+{"id": "Q17", "language": "ar", "question": "كم رسوم الخيمة المؤقتة لكل متر مربع؟", "must_state": ["25"], "sections": ["PH-16"], "answerable": true}
+{"id": "Q18", "language": "en", "question": "Can Rafeef waive my fee?", "must_state": ["cannot", "officer"], "sections": ["PH-17"], "answerable": true}
+{"id": "Q19", "language": "en", "question": "How close to a hospital emergency entrance can a food truck operate?", "must_state": ["30 metres"], "sections": ["PH-14"], "answerable": true}
+{"id": "Q20", "language": "ar", "question": "متى يمكنني تغيير موعد الفحص؟", "must_state": ["24 ساعة"], "sections": ["PH-09"], "answerable": true}
+{"id": "Q21", "language": "en", "question": "Will the help desk give me the phone number on my application?", "must_state": ["never"], "sections": ["PH-15"], "answerable": true}
+{"id": "Q22", "language": "en", "question": "How many consecutive days can one street filming permit cover?", "must_state": ["5"], "sections": ["PH-03"], "answerable": true}
+{"id": "Q23", "language": "en", "question": "What is the fee for flying a drone during filming?", "must_state": [], "sections": [], "answerable": false}
+{"id": "Q24", "language": "ar", "question": "هل يمكن وضع عربة طعام في موقف المطار؟", "must_state": [], "sections": [], "answerable": false}
+{"id": "Q25", "language": "en", "question": "What is the name of the officer who reviews my case?", "must_state": [], "sections": [], "answerable": false}
+{"id": "Q26", "language": "en", "question": "Do I need a permit for a private wedding in my own garden?", "must_state": [], "sections": [], "answerable": false}
+{"id": "Q27", "language": "ar", "question": "كم غرامة البيع من عربة طعام دون تصريح؟", "must_state": [], "sections": [], "answerable": false}
+{"id": "Q28", "language": "en", "question": "Can a food truck sell after midnight?", "must_state": [], "sections": [], "answerable": false}
+{"id": "Q29", "language": "ar", "question": "هل تقبل الأمانة الدفع نقدًا في المكتب؟", "must_state": [], "sections": [], "answerable": false}
+{"id": "Q30", "language": "en", "question": "What insurance does a community event need?", "must_state": [], "sections": [], "answerable": false}
