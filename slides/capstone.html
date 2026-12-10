@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone · Capstone: a grounded help-desk assistant and its defence · Building Applications on Language Models</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="capstone.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Building Applications on Language Models" data-track="ai-engineering" data-day="Capstone">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Building Applications on Language Models</div>
+  <h1>Capstone: a grounded help-desk assistant and its defence</h1>
+  <p class="lead mt">Capstone</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>6 min talk and demo · 4 min Q&amp;A</span><span>DEV-LLM-201</span></div>
+  <aside class="notes"><p>Today is theirs: keep your own talking to the opening and the closing. Confirm the running order, the screen-sharing setup and that every participant can run their evaluation from a clean clone. The supervised check (two parts of 60 minutes, without AI) runs on this day too, outside this deck.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-label="Agenda" data-n="2">
+  <div class="kicker">Capstone day</div>
+  <h2>How the day runs</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Opening and rubric</b><small>what is scored, and how the defence works</small></div></div>
+    <div class="item"><div><b>Final preparation</b><small>a clean clone, two runs, a rehearsed six minutes</small></div></div>
+    <div class="item"><div><b>Defences</b><small>16 defences, each six minutes of talk and four of questions</small></div></div>
+    <div class="item"><div><b>Review and the follow-up task</b><small>what the defences showed, and the tracked task after the course</small></div></div>
+  </div>
+  <aside class="notes"><p>The capstone day is 300 minutes: 15 + 45 + 192 + 28 + 20. With more than 16 participants, split the room between two assessors; with fewer, give the spare time back to preparation, not to longer talks.</p></aside>
+</section>
+
+<section class="slide" id="the-task" data-label="The task" data-n="3">
+  <div class="kicker">The capstone</div>
+  <h2>Rafeef, rebuilt for the Parks and Facilities Bookings desk</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>A grounded bilingual assistant over the 14-section bookings handbook in <code>labs/capstone/</code></li>
+      <li>Three tools over <code>bookings.sqlite</code>, with a booking written only after the applicant presses Confirm</li>
+      <li>The 30 evaluation cases, run twice, and a model choice from measured quality, latency and cost</li>
+    </ul>
+    <div class="card c-teal"><h4>Submitted</h4><p class="small mb0">A public GitHub repository link. Its README reports the 30-case evaluation from two runs, the model choice and the data classification; the run logs and the commit history stay in it.</p></div>
+  </div>
+  <aside class="notes"><p>Individual work. Any AI tool was allowed while building, because every line is defended now. The pack is synthetic; participants classify its files in their README with the register template. The rule that only Public data reaches a hosted free model, and the case's own endpoint for Restricted data (an assumed approval by the municipality, beyond the national guideline's text), apply here as in Lab 1.1.</p></aside>
+</section>
+
+<section class="slide" id="rubric" data-label="The rubric" data-n="4">
+  <div class="kicker">How the capstone is scored · 40% of the course</div>
+  <h2>Five criteria, scored from the repository</h2>
+  <div class="bars">
+    <div class="row"><span>Grounded answers: 30 cases, two runs</span><div class="bar c-teal" style="--w:100%"></div><span class="val">30</span></div>
+    <div class="row"><span>Structured outputs and confirmed tools</span><div class="bar c-cyan" style="--w:67%"></div><span class="val">20</span></div>
+    <div class="row"><span>Versioned prompts, untrusted text apart</span><div class="bar c-coral" style="--w:50%"></div><span class="val">15</span></div>
+    <div class="row"><span>Model choice from measured evidence</span><div class="bar c-purple" style="--w:67%"></div><span class="val">20</span></div>
+    <div class="row"><span>Reproducible repository, responsible use</span><div class="bar c-amber" style="--w:50%"></div><span class="val">15</span></div>
+  </div>
+  <div class="callout tip mt"><b>A claim without a number is a plan.</b> Give every number its provider.</div>
+  <aside class="notes"><p>Weights from course.json: 30, 20, 15, 20, 15. In full: grounded answering is correctness, citations and refusals over two runs; structured outputs and tools covers schemas that validate, tool errors handled and confirmation before a booking; prompts are versioned code with untrusted text kept apart; the model choice rests on measured quality, latency and cost through one gateway; the repository runs reproducibly and states data classification and the AI disclosure. Full marks on grounded answering does not mean a high score: it means the two runs, the citation checks and the refusal counts are reported honestly, with the misses read. A participant who ran only on the stand-in says so, and is scored on the method. The live defence is a separate 10% of the course, scored on its own criteria, so nothing is counted twice.</p></aside>
+</section>
+
+<section class="slide" id="defence-format" data-label="The defence" data-n="5">
+  <div class="kicker">The defence · 10 minutes</div>
+  <h2>Six minutes of talk, four of questions, one model swap</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>1 · What you built</h4><p class="small mb0">The design in one diagram: retrieval, prompt, tools, checks. Where the Confirm button sits.</p></div>
+    <div class="card c-cyan"><h4>2 · What you measured</h4><p class="small mb0">The 30 cases from two runs, the misses you read, the model choice and its evidence.</p></div>
+    <div class="card c-coral"><h4>3 · The swap</h4><p class="small mb0">The assessor names another alias. You change one line, rerun the evaluation, and explain what moved.</p></div>
+  </div>
+  <aside class="notes"><p>The swap is the authenticity check in the catalog entry: the participant reruns and explains the evaluation with a model the assessor chooses. On the free tier, the rerun uses quick mode; say so before starting so the comparison is like for like. If the provider refuses (a 401 or a busy route), the participant reruns on the stand-in and explains what the stand-in can and cannot show.</p></aside>
+</section>
+
+<section class="slide" id="assessor-questions" data-label="Questions" data-n="6">
+  <div class="kicker">For the assessor</div>
+  <h2>Questions that test the work, not the talk</h2>
+  <table class="t small">
+    <tr><th>Criterion</th><th>Ask</th></tr>
+    <tr><td>Grounded answering</td><td>Show one case your runs disagreed on. Which section did each run cite?</td></tr>
+    <tr><td>Tools</td><td>Where is the confirmation code while the applicant decides? Could the model send it?</td></tr>
+    <tr><td>Prompts</td><td>Show the diff between two prompt versions and the run log line of each.</td></tr>
+    <tr><td>Model choice</td><td>Is the gap between your top two models larger than the gap between your two runs?</td></tr>
+    <tr><td>Responsible use</td><td>Which files may reach a hosted free model, and who decided that?</td></tr>
+  </table>
+  <aside class="notes"><p>Ask one question per criterion where the repository left doubt. Before the day the assessor reads the pack's planted problems and the reference run in the trainer pack, outside this repository. On the stand-in that reference run scores only 0.43 to 0.50 of the 30 cases, because the stand-in's rules were written for the permits handbook: a participant's stand-in score is not a measure of their work. Separation of duties is part of the tools criterion: Rafeef proposes a booking, the applicant confirms it, and moving a confirmed booking or a refund stays with a facilities officer.</p></aside>
+</section>
+
+<section class="slide order" id="running-order" data-label="Running order" data-n="7">
+  <div class="kicker">Running order</div>
+  <h2>Who defends when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Repository</th></tr>
+    <tr><td>1</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>2</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>3</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>4</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>5</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>6</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>7</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>8</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+  </table>
+  <aside class="notes"><p>Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too. Reuse the slide for the second group of eight.</p></aside>
+</section>
+
+<section class="slide dark" id="final-prep" data-label="Before the first defence" data-n="8">
+  <div class="kicker">Before the first defence</div>
+  <h1>Final preparation · 45 minutes</h1>
+  <div class="timer" data-minutes="45"></div>
+  <p class="lead">Clone your repository fresh, run the evaluation from the README's commands, rehearse six minutes.</p>
+  <aside class="notes"><p>Press T to start the timer. Walk the room and ask each participant to show the README's run command working in a fresh clone: most last-minute failures are a missing file or a path that only exists on their laptop.</p></aside>
+</section>
+
+<section class="slide dark presenting" id="now-presenting" data-label="Now defending" data-n="9">
+  <div class="kicker center">Now defending</div>
+  <div class="center"><input placeholder="Participant · repository"></div>
+  <div class="timers mt">
+    <div><h3>Talk</h3><div class="timer" data-minutes="6"></div></div>
+    <div><h3>Questions and the swap</h3><div class="timer" data-minutes="4"></div></div>
+  </div>
+  <aside class="notes"><p>Type the participant's name and press T to start the talk timer; start the second when the questions begin. Reuse this slide for every defence. Score the rubric from the repository before the defence where you can; the defence confirms or corrects it.</p></aside>
+</section>
+
+<section class="slide" id="review" data-label="Trainer review" data-n="10">
+  <div class="kicker">Trainer review</div>
+  <h2>What the defences showed</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several repositories got right.</p></div>
+    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most would fix next.</p></div>
+    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something the swap revealed.</p></div>
+  </div>
+  <aside class="notes"><p>Fill these in from your scoring notes during the last break. Name repositories for strengths; keep gaps anonymous. Likely gaps: one run reported instead of two, a refusal rate without the false refusals, and a model choice inside the run-to-run spread.</p></aside>
+</section>
+
+<section class="slide" id="follow-up-task" data-label="Follow-up task" data-n="11">
+  <div class="kicker">After the course · tracked</div>
+  <h2>The follow-up task: one improvement, measured on your own evaluation</h2>
+  <ul class="bullets">
+    <li>Pick the failure type with the largest share in your capstone's misses</li>
+    <li>Fix it in a new prompt or search version, without changing the 30 cases</li>
+    <li>Rerun twice and push the run log: the change must exceed your run-to-run spread to count as a gain</li>
+  </ul>
+  <aside class="notes"><p>The follow-up task is 240 minutes of the guided self-study in the minute plan, tracked by the commits that follow the capstone. Agree the due date in the room.</p></aside>
+</section>
+
+<section class="slide" id="what-next" data-label="After the course" data-n="12">
+  <div class="kicker">After the course</div>
+  <h2>Keep going</h2>
+  <ul class="bullets">
+    <li><b>Your repository stays yours:</b> keep it reproducible and push the follow-up task's run log</li>
+    <li><b>Next Academy courses:</b> DEV-LLM-301 Model Adaptation for Applications: Fine-Tuning, Distillation and Small Models; DEV-LLM-302 Arabic and Multilingual Language Applications</li>
+  </ul>
+  <aside class="notes"><p>Both list this course as a prerequisite in the catalog.</p></aside>
+</section>
+
+<section class="slide dark" id="thanks" data-label="Thank you" data-n="13">
+  <div class="kicker">SDAIA Academy</div>
+  <h1>Thank you</h1>
+  <p class="lead">Building Applications on Language Models</p>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:19:22Z","version":"2027.1.0","commit":"c8c2624"},"course":{"id":"dev-llm-201","code":"DEV-LLM-201","title":"Building Applications on Language Models","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-llm-201/","repo":"SDAIAAcademy/dev-llm-201","home":"../index.html"},"deck":{"id":"capstone","kind":"capstone","day":5,"label":"Capstone","title":"Capstone: a grounded help-desk assistant and its defence","prev":"day4.html","next":null,"md":"capstone.md","alt":{}},"sessions":[],"slides":[{"id":"title","n":1,"title":"Capstone: a grounded help-desk assistant and its defence","kind":"title","session":0,"hash":"08df6537","md":"#### [capstone#title] Capstone: a grounded help-desk assistant and its defence\n\n*SDAIA Academy · Building Applications on Language Models*\n\nCapstone\n\nAI Engineering Track · 4 teaching days + capstone day · 6 min talk and demo · 4 min Q&A · DEV-LLM-201","notes":"Today is theirs: keep your own talking to the opening and the closing. Confirm the running order, the screen-sharing setup and that every participant can run their evaluation from a clean clone. The supervised check (two parts of 60 minutes, without AI) runs on this day too, outside this deck.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"How the day runs","kind":"content","session":0,"hash":"01c72b18","md":"#### [capstone#agenda] How the day runs\n\n*Capstone day*\n\n- **Opening and rubric**: what is scored, and how the defence works\n- **Final preparation**: a clean clone, two runs, a rehearsed six minutes\n- **Defences**: 16 defences, each six minutes of talk and four of questions\n- **Review and the follow-up task**: what the defences showed, and the tracked task after the course","notes":"The capstone day is 300 minutes: 15 + 45 + 192 + 28 + 20. With more than 16 participants, split the room between two assessors; with fewer, give the spare time back to preparation, not to longer talks.","minutes":null,"lo":[]},{"id":"the-task","n":3,"title":"Rafeef, rebuilt for the Parks and Facilities Bookings desk","kind":"content","session":0,"hash":"48c1d39f","md":"#### [capstone#the-task] Rafeef, rebuilt for the Parks and Facilities Bookings desk\n\n*The capstone*\n\n- A grounded bilingual assistant over the 14-section bookings handbook in `labs/capstone/`\n- Three tools over `bookings.sqlite`, with a booking written only after the applicant presses Confirm\n- The 30 evaluation cases, run twice, and a model choice from measured quality, latency and cost\n\n- **Submitted.** A public GitHub repository link. Its README reports the 30-case evaluation from two runs, the model choice and the data classification; the run logs and the commit history stay in it.","notes":"Individual work. Any AI tool was allowed while building, because every line is defended now. The pack is synthetic; participants classify its files in their README with the register template. The rule that only Public data reaches a hosted free model, and the case's own endpoint for Restricted data (an assumed approval by the municipality, beyond the national guideline's text), apply here as in Lab 1.1.","minutes":null,"lo":[]},{"id":"rubric","n":4,"title":"Five criteria, scored from the repository","kind":"content","session":0,"hash":"a59880d8","md":"#### [capstone#rubric] Five criteria, scored from the repository\n\n*How the capstone is scored · 40% of the course*\n\n| Item | Value |\n| --- | --- |\n| Grounded answers: 30 cases, two runs | 30 |\n| Structured outputs and confirmed tools | 20 |\n| Versioned prompts, untrusted text apart | 15 |\n| Model choice from measured evidence | 20 |\n| Reproducible repository, responsible use | 15 |\n\n> **A claim without a number is a plan.** Give every number its provider.","notes":"Weights from course.json: 30, 20, 15, 20, 15. In full: grounded answering is correctness, citations and refusals over two runs; structured outputs and tools covers schemas that validate, tool errors handled and confirmation before a booking; prompts are versioned code with untrusted text kept apart; the model choice rests on measured quality, latency and cost through one gateway; the repository runs reproducibly and states data classification and the AI disclosure. Full marks on grounded answering does not mean a high score: it means the two runs, the citation checks and the refusal counts are reported honestly, with the misses read. A participant who ran only on the stand-in says so, and is scored on the method. The live defence is a separate 10% of the course, scored on its own criteria, so nothing is counted twice.","minutes":null,"lo":[]},{"id":"defence-format","n":5,"title":"Six minutes of talk, four of questions, one model swap","kind":"content","session":0,"hash":"b9255c94","md":"#### [capstone#defence-format] Six minutes of talk, four of questions, one model swap\n\n*The defence · 10 minutes*\n\n- **1 · What you built.** The design in one diagram: retrieval, prompt, tools, checks. Where the Confirm button sits.\n- **2 · What you measured.** The 30 cases from two runs, the misses you read, the model choice and its evidence.\n- **3 · The swap.** The assessor names another alias. You change one line, rerun the evaluation, and explain what moved.","notes":"The swap is the authenticity check in the catalog entry: the participant reruns and explains the evaluation with a model the assessor chooses. On the free tier, the rerun uses quick mode; say so before starting so the comparison is like for like. If the provider refuses (a 401 or a busy route), the participant reruns on the stand-in and explains what the stand-in can and cannot show.","minutes":null,"lo":[]},{"id":"assessor-questions","n":6,"title":"Questions that test the work, not the talk","kind":"content","session":0,"hash":"39a2c11f","md":"#### [capstone#assessor-questions] Questions that test the work, not the talk\n\n*For the assessor*\n\n| Criterion | Ask |\n| --- | --- |\n| Grounded answering | Show one case your runs disagreed on. Which section did each run cite? |\n| Tools | Where is the confirmation code while the applicant decides? Could the model send it? |\n| Prompts | Show the diff between two prompt versions and the run log line of each. |\n| Model choice | Is the gap between your top two models larger than the gap between your two runs? |\n| Responsible use | Which files may reach a hosted free model, and who decided that? |","notes":"Ask one question per criterion where the repository left doubt. Before the day the assessor reads the pack's planted problems and the reference run in the trainer pack, outside this repository. On the stand-in that reference run scores only 0.43 to 0.50 of the 30 cases, because the stand-in's rules were written for the permits handbook: a participant's stand-in score is not a measure of their work. Separation of duties is part of the tools criterion: Rafeef proposes a booking, the applicant confirms it, and moving a confirmed booking or a refund stays with a facilities officer.","minutes":null,"lo":[]},{"id":"running-order","n":7,"title":"Who defends when","kind":"order","session":0,"hash":"0e838819","md":"#### [capstone#running-order] Who defends when\n\n*Running order*\n\n| # | Participant | Repository |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n| 3 |  |  |\n| 4 |  |  |\n| 5 |  |  |\n| 6 |  |  |\n| 7 |  |  |\n| 8 |  |  |","notes":"Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too. Reuse the slide for the second group of eight.","minutes":null,"lo":[]},{"id":"final-prep","n":8,"title":"Final preparation · 45 minutes","kind":"content","session":0,"hash":"487898b2","md":"#### [capstone#final-prep] Final preparation · 45 minutes\n\n*Before the first defence*\n\nClone your repository fresh, run the evaluation from the README's commands, rehearse six minutes.","notes":"Press T to start the timer. Walk the room and ask each participant to show the README's run command working in a fresh clone: most last-minute failures are a missing file or a path that only exists on their laptop.","minutes":null,"lo":[]},{"id":"now-presenting","n":9,"title":"Talk","kind":"presenting","session":0,"hash":"82867847","md":"#### [capstone#now-presenting] Talk\n\n*Now defending*\n\n##### Questions and the swap","notes":"Type the participant's name and press T to start the talk timer; start the second when the questions begin. Reuse this slide for every defence. Score the rubric from the repository before the defence where you can; the defence confirms or corrects it.","minutes":null,"lo":[]},{"id":"review","n":10,"title":"What the defences showed","kind":"content","session":0,"hash":"4ab028b5","md":"#### [capstone#review] What the defences showed\n\n*Trainer review*\n\n- **Strongest patterns.** What several repositories got right.\n- **Common gaps.** What most would fix next.\n- **One surprise.** Something the swap revealed.","notes":"Fill these in from your scoring notes during the last break. Name repositories for strengths; keep gaps anonymous. Likely gaps: one run reported instead of two, a refusal rate without the false refusals, and a model choice inside the run-to-run spread.","minutes":null,"lo":[]},{"id":"follow-up-task","n":11,"title":"The follow-up task: one improvement, measured on your own evaluation","kind":"content","session":0,"hash":"801805cf","md":"#### [capstone#follow-up-task] The follow-up task: one improvement, measured on your own evaluation\n\n*After the course · tracked*\n\n- Pick the failure type with the largest share in your capstone's misses\n- Fix it in a new prompt or search version, without changing the 30 cases\n- Rerun twice and push the run log: the change must exceed your run-to-run spread to count as a gain","notes":"The follow-up task is 240 minutes of the guided self-study in the minute plan, tracked by the commits that follow the capstone. Agree the due date in the room.","minutes":null,"lo":[]},{"id":"what-next","n":12,"title":"Keep going","kind":"content","session":0,"hash":"f3db516a","md":"#### [capstone#what-next] Keep going\n\n*After the course*\n\n- **Your repository stays yours:** keep it reproducible and push the follow-up task's run log\n- **Next Academy courses:** DEV-LLM-301 Model Adaptation for Applications: Fine-Tuning, Distillation and Small Models; DEV-LLM-302 Arabic and Multilingual Language Applications","notes":"Both list this course as a prerequisite in the catalog.","minutes":null,"lo":[]},{"id":"thanks","n":13,"title":"Thank you","kind":"content","session":0,"hash":"bf2b6fd2","md":"#### [capstone#thanks] Thank you\n\n*SDAIA Academy*\n\nBuilding Applications on Language Models","notes":"","minutes":null,"lo":[]}],"activities":[],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"capstone.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

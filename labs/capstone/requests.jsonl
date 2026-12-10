@@ -1,0 +1,20 @@
+{"id": "B01", "text": "What is the status of my booking PB-2027-0005?", "gold": {"intent": "status", "booking_id": "PB-2027-0005", "facility": null, "date": null, "people": null, "language": "en"}}
+{"id": "B02", "text": "ما حالة الحجز PB-2027-0004؟", "gold": {"intent": "status", "booking_id": "PB-2027-0004", "facility": null, "date": null, "people": null, "language": "ar"}}
+{"id": "B03", "text": "I would like to book the picnic shelter for PB-2027-0036 on 2027-02-07, for 22 people.", "gold": {"intent": "book", "booking_id": "PB-2027-0036", "facility": "PS", "date": "2027-02-07", "people": 22, "language": "en"}}
+{"id": "B04", "text": "أرغب في حجز ملعب كرة القدم للطلب PB-2027-0009 يوم 2027-02-17 لعدد 7 شخصًا.", "gold": {"intent": "book", "booking_id": "PB-2027-0009", "facility": "FB", "date": "2027-02-17", "people": 7, "language": "ar"}}
+{"id": "B05", "text": "Please cancel booking PB-2027-0028.", "gold": {"intent": "cancel", "booking_id": "PB-2027-0028", "facility": null, "date": null, "people": null, "language": "en"}}
+{"id": "B06", "text": "How much will the outdoor theatre cost me?", "gold": {"intent": "fee", "booking_id": null, "facility": "OT", "date": null, "people": null, "language": "en"}}
+{"id": "B07", "text": "I want to complain about how booking PB-2027-0020 was handled.", "gold": {"intent": "complaint", "booking_id": "PB-2027-0020", "facility": null, "date": null, "people": null, "language": "en"}}
+{"id": "B08", "text": "What is the status of my booking PB-2027-0015?", "gold": {"intent": "status", "booking_id": "PB-2027-0015", "facility": null, "date": null, "people": null, "language": "en"}}
+{"id": "B09", "text": "ما حالة الحجز PB-2027-0021؟", "gold": {"intent": "status", "booking_id": "PB-2027-0021", "facility": null, "date": null, "people": null, "language": "ar"}}
+{"id": "B10", "text": "I would like to book the outdoor theatre for PB-2027-0033 on 2027-02-22, for 106 people.", "gold": {"intent": "book", "booking_id": "PB-2027-0033", "facility": "OT", "date": "2027-02-22", "people": 106, "language": "en"}}
+{"id": "B11", "text": "أرغب في حجز ملعب كرة القدم للطلب PB-2027-0035 يوم 2027-02-06 لعدد 14 شخصًا.", "gold": {"intent": "book", "booking_id": "PB-2027-0035", "facility": "FB", "date": "2027-02-06", "people": 14, "language": "ar"}}
+{"id": "B12", "text": "Please cancel booking PB-2027-0040.", "gold": {"intent": "cancel", "booking_id": "PB-2027-0040", "facility": null, "date": null, "people": null, "language": "en"}}
+{"id": "B13", "text": "How much will the outdoor theatre cost me?", "gold": {"intent": "fee", "booking_id": null, "facility": "OT", "date": null, "people": null, "language": "en"}}
+{"id": "B14", "text": "I want to complain about how booking PB-2027-0032 was handled.", "gold": {"intent": "complaint", "booking_id": "PB-2027-0032", "facility": null, "date": null, "people": null, "language": "en"}}
+{"id": "B15", "text": "What is the status of my booking PB-2027-0026?", "gold": {"intent": "status", "booking_id": "PB-2027-0026", "facility": null, "date": null, "people": null, "language": "en"}}
+{"id": "B16", "text": "ما حالة الحجز PB-2027-0003؟", "gold": {"intent": "status", "booking_id": "PB-2027-0003", "facility": null, "date": null, "people": null, "language": "ar"}}
+{"id": "B17", "text": "I would like to book the picnic shelter for PB-2027-0019 on 2027-02-24, for 12 people.", "gold": {"intent": "book", "booking_id": "PB-2027-0019", "facility": "PS", "date": "2027-02-24", "people": 12, "language": "en"}}
+{"id": "B18", "text": "أرغب في حجز المسرح المفتوح للطلب PB-2027-0006 يوم 2027-02-16 لعدد 186 شخصًا.", "gold": {"intent": "book", "booking_id": "PB-2027-0006", "facility": "OT", "date": "2027-02-16", "people": 186, "language": "ar"}}
+{"id": "B19", "text": "Please cancel booking PB-2027-0023.", "gold": {"intent": "cancel", "booking_id": "PB-2027-0023", "facility": null, "date": null, "people": null, "language": "en"}}
+{"id": "B20", "text": "How much will the outdoor theatre cost me?", "gold": {"intent": "fee", "booking_id": null, "facility": "OT", "date": null, "people": null, "language": "en"}}

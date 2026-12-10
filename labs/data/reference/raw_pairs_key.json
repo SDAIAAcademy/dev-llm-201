@@ -1,0 +1,23 @@
+{
+ "A_chat_message": {
+  "text": "choices[0].message.content",
+  "stop": "choices[0].finish_reason",
+  "input_tokens": "usage.prompt_tokens",
+  "output_tokens": "usage.completion_tokens",
+  "tool_call": "choices[0].message.tool_calls[0].function.name"
+ },
+ "B_item_list": {
+  "text": "output[1].content[0].text",
+  "stop": "status",
+  "input_tokens": "usage.input_tokens",
+  "output_tokens": "usage.output_tokens",
+  "tool_call": null
+ },
+ "C_open_responses": {
+  "text": null,
+  "stop": "status",
+  "input_tokens": "usage.input_tokens",
+  "output_tokens": "usage.output_tokens",
+  "tool_call": "output[0].name"
+ }
+}

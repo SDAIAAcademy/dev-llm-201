@@ -1,0 +1,20 @@
+{"task": "classify", "id": "classify-1", "input": "Is QP-2027-0042 approved yet?", "expected": "status"}
+{"task": "classify", "id": "classify-2", "input": "كم رسوم تصريح عربة طعام؟", "expected": "fee"}
+{"task": "classify", "id": "classify-3", "input": "Please cancel QP-2027-0090.", "expected": "cancel"}
+{"task": "classify", "id": "classify-4", "input": "أريد حجز موعد فحص للقضية QP-2027-0042", "expected": "book_inspection"}
+{"task": "classify", "id": "classify-5", "input": "The officer never called me back about QP-2027-0118.", "expected": "complaint"}
+{"task": "reply", "id": "reply-1", "input": "What documents does a food truck need?", "expected": "en"}
+{"task": "reply", "id": "reply-2", "input": "ما مدة تصريح الخيمة المؤقتة؟", "expected": "ar"}
+{"task": "reply", "id": "reply-3", "input": "How do I appeal a rejection?", "expected": "en"}
+{"task": "reply", "id": "reply-4", "input": "هل يمكنني إلغاء الطلب واسترداد الرسوم؟", "expected": "ar"}
+{"task": "reply", "id": "reply-5", "input": "When must music stop at an event?", "expected": "en"}
+{"task": "summarise", "id": "summarise-1", "input": "QP-2027-0103", "expected": ""}
+{"task": "summarise", "id": "summarise-2", "input": "QP-2027-0057", "expected": ""}
+{"task": "summarise", "id": "summarise-3", "input": "QP-2027-0122", "expected": ""}
+{"task": "summarise", "id": "summarise-4", "input": "QP-2027-0009", "expected": ""}
+{"task": "summarise", "id": "summarise-5", "input": "QP-2027-0144", "expected": ""}
+{"task": "case_id", "id": "case_id-1", "input": "my case is qp 2027 0042", "expected": "QP-2027-0042"}
+{"task": "case_id", "id": "case_id-2", "input": "القضية رقم QP-٢٠٢٧-٠١١٧", "expected": "QP-2027-0117"}
+{"task": "case_id", "id": "case_id-3", "input": "ref QP-2027-90, sorry I mean QP-2027-0090", "expected": "QP-2027-0090"}
+{"task": "case_id", "id": "case_id-4", "input": "QP2027-0015 status?", "expected": "QP-2027-0015"}
+{"task": "case_id", "id": "case_id-5", "input": "I have no case number yet", "expected": "NONE"}

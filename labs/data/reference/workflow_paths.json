@@ -1,0 +1,8 @@
+{
+ "status": "lookup",
+ "documents": "lookup",
+ "book_inspection": "booking",
+ "fee": "handbook",
+ "cancel": "officer",
+ "complaint": "officer"
+}

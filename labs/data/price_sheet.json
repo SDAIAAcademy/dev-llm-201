@@ -1,0 +1,31 @@
+{
+ "source": "https://openrouter.ai/api/v1/models",
+ "read_on": "2026-11-24",
+ "note": "Prices in US dollars per million tokens for the paid route of each model; the :free route costs nothing but is rate-limited. Read again before you use these numbers.",
+ "models": {
+  "gemma-31b": {
+   "route": "google/gemma-4-31b-it",
+   "input_usd_per_m": 0.2,
+   "output_usd_per_m": 0.4,
+   "licence_tag": "apache-2.0",
+   "licence_page": "https://gemma.ai/resources/apache-2/",
+   "open_weights": true
+  },
+  "gemma-26b-a4b": {
+   "route": "google/gemma-4-26b-a4b-it",
+   "input_usd_per_m": 0.0765,
+   "output_usd_per_m": 0.255,
+   "licence_tag": "apache-2.0",
+   "licence_page": "https://gemma.ai/resources/apache-2/",
+   "open_weights": true
+  },
+  "nemotron-ultra": {
+   "route": "nvidia/nemotron-3-ultra-550b-a55b",
+   "input_usd_per_m": 0.5,
+   "output_usd_per_m": 2.2,
+   "licence_tag": "openmdw-1.1",
+   "licence_page": "https://openmdw.ai/license/1-1/",
+   "open_weights": true
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "handbook/": [
+  "Public",
+  "hosted-free"
+ ],
+ "requests.jsonl": [
+  "Restricted",
+  "entity-hosted"
+ ],
+ "cases.sqlite: applicants": [
+  "Restricted",
+  "none"
+ ],
+ "cases.sqlite: cases": [
+  "Restricted",
+  "entity-hosted"
+ ],
+ "price_sheet.json": [
+  "Public",
+  "hosted-free"
+ ],
+ "pilot_traces.jsonl": [
+  "Restricted",
+  "entity-hosted"
+ ]
+}

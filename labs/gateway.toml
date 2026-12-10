@@ -1,0 +1,24 @@
+# The gateway's map from aliases to providers and models. Application code names an alias only.
+# Swap the model behind an alias here, and nothing else changes (Lab 1.1).
+default = "gemma-31b"
+
+[providers.openrouter]
+base_url = "https://openrouter.ai/api/v1"
+key_env = "OPENROUTER_API_KEY"
+
+[aliases.gemma-31b]
+provider = "openrouter"
+model = "google/gemma-4-31b-it:free"
+fallbacks = ["gemma-26b-a4b"]
+
+[aliases.gemma-26b-a4b]
+provider = "openrouter"
+model = "google/gemma-4-26b-a4b-it:free"
+
+[aliases.nemotron-ultra]
+provider = "openrouter"
+model = "nvidia/nemotron-3-ultra-550b-a55b:free"
+
+[embeddings]
+provider = "openrouter"
+model = "nvidia/nemotron-3.5-embed-1b:free"

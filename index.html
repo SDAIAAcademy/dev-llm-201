@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="page" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Applications on Language Models · SDAIA Academy</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<meta name="description" content="Build a bilingual help-desk assistant from the API up: provider-neutral calls, versioned prompts, validated outputs, confirmed tool calls and cited answers, measured before a model is chosen">
+<link rel="icon" href="_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="stylesheet" href="_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo" id="logo"></div><nav><a href="slides/day1.html">Slides</a><a href="practice.html">Practice</a><a href="index.md" type="text/markdown">Markdown</a></nav></div>
+<div class="kicker">AI Engineering Track · SDAIA Academy · DEV-LLM-201</div>
+<h1>Building Applications on Language Models<span class="sub ar" lang="ar" dir="rtl">بناء التطبيقات على النماذج اللغوية</span></h1>
+<p>Build a bilingual help-desk assistant from the API up: provider-neutral calls, versioned prompts, validated outputs, confirmed tool calls and cited answers, measured before a model is chosen</p>
+<div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>36 hours</span><span>Level 200</span></div>
+</div>
+</header>
+<main class="wrap">
+<h2>About the course</h2>
+<p>Participants build a language model application from the API up: provider-neutral calls, prompts kept as versioned code, structured outputs that validate, tool calling with confirmation before side effects, and answers grounded in documents with citations, all measured on a first evaluation set. One synthetic case study, a bilingual permits help desk with a policy handbook and a case database, runs through all four days.</p>
+<p><b>Who it is for:</b> Practitioners. Software engineers, data engineers and data scientists who put language, document and voice features into products and services.</p>
+<p><b>Format:</b> Intensive: 4 teaching days and a capstone day, with guided pre-work and a tracked follow-up task</p>
+<h2>The case study</h2>
+<div class="note info"><b>Al-Qatad City Municipality, Public Space Permits Help Desk.</b> The help desk of a fictional city's municipality answers questions about food-truck, street-filming, temporary-tent and community-event permits in Arabic and English. Participants build Rafeef, its assistant: calls through one gateway, prompts as versioned files, validated fields from 50 citizen requests, three typed tools over the case database with a confirmation before an inspection is booked, answers grounded in the 18-section policy handbook with citations and refusals, then error analysis, a first evaluation set and a choice among three models. All data is synthetic and generated with a fixed seed.</div>
+<h2>The course</h2>
+<div class="day">
+<div class="day-head c-teal"><div><div class="t">Day 1 · 4 sessions · 4 labs</div><h3>Calling models without lock-in</h3></div><a class="btn" href="slides/day1.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Three API shapes and gateways</b><br>One request, three response shapes, and an alias that hides the provider<ul><li>Classify the case data and name the endpoint each file may reach</li><li>Make a raw model call without an SDK</li><li>Read the chat-message, item-list and Open Responses shapes field by field</li></ul></td><td><a href="labs/D1_1_one_gateway.ipynb">Lab 1.1 · One gateway, three models</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D1_1_one_gateway.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Sampling, reasoning effort and token limits</b><br>The request settings that change what comes back and what it costs<ul><li>Predict how temperature changes repeated answers</li><li>Detect a reply cut by the token limit</li><li>Price a setting in tokens before choosing it</li></ul></td><td><a href="labs/D1_2_settings.ipynb">Lab 1.2 · Settings that change the answer</a> <span class="muted">(30 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D1_2_settings.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Streaming, retries and rate limits</b><br>A client that streams, retries what is worth retrying and stays under the limit<ul><li>Measure time to first token on a streamed reply</li><li>Retry with backoff and honour Retry-After</li><li>Stay under a provider's rate limit with a client-side limiter</li></ul></td><td><a href="labs/D1_3_resilient_client.ipynb">Lab 1.3 · Streaming, retries and rate limits</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D1_3_resilient_client.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Templates, versions and diffs</b><br>Prompts kept as versioned files, run against fixed inputs and compared by pass rate<ul><li>Keep a prompt as a versioned template file</li><li>Log a pass rate for each version on fixed test inputs</li><li>Change one version and read the diff against the log</li></ul></td><td><a href="labs/D1_4_versioned_prompts.ipynb">Lab 1.4 · Raise a versioned prompt's pass rate</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D1_4_versioned_prompts.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-cyan"><div><div class="t">Day 2 · 4 sessions · 4 labs</div><h3>Untrusted text, schemas and tools</h3></div><a class="btn" href="slides/day2.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>User and retrieved text as untrusted data</b><br>Text from a citizen or a case note is data, never an instruction<ul><li>Recognise an instruction hidden in data</li><li>Fence untrusted text in a template and say so in the instructions</li><li>Disclose in the first reply that the user is talking to an AI system</li></ul></td><td><a href="labs/D2_1_untrusted_text.ipynb">Lab 2.1 · Untrusted text stays data</a> <span class="muted">(30 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D2_1_untrusted_text.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Constrained decoding versus validate and retry</b><br>A schema the reply must meet, a bounded retry and a fallback to people<ul><li>Write a schema whose constraints catch wrong values</li><li>Compare constrained decoding with validate and retry</li><li>Bound the retries and fall back to an officers' queue</li></ul></td><td><a href="labs/D2_2_validated_fields.ipynb">Lab 2.2 · Extract validated fields from 50 requests</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D2_2_validated_fields.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Tool schemas and tool errors</b><br>Typed tools whose errors tell the model what to send instead<ul><li>Describe a tool call as a request the application runs</li><li>Write a typed argument schema for a case tool</li><li>Return errors a model can act on</li></ul></td><td><a href="labs/D2_3_typed_tools.ipynb">Lab 2.3 · Typed tools and tool errors</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D2_3_typed_tools.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Confirmation before side effects</b><br>Read freely, write only after the person confirms<ul><li>Separate tools that read from tools that change state</li><li>Require a confirmation token before a write</li><li>Prove the behaviour with integration tests and saved traces</li></ul></td><td><a href="labs/D2_4_confirmed_tools.ipynb">Lab 2.4 · Three tools with a confirmation step</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D2_4_confirmed_tools.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-coral"><div><div class="t">Day 3 · 4 sessions · 4 labs</div><h3>Workflows and grounded answers</h3></div><a class="btn" href="slides/day3.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Fixed workflows before agents</b><br>Most desk requests follow a path you can write down: write it as code first<ul><li>Draw a request's path before giving a model the choice</li><li>Build a fixed workflow of route, extract, look up and reply</li><li>Compare it with a tool loop on correctness, calls and variance</li></ul></td><td><a href="labs/D3_1_workflow_first.ipynb">Lab 3.1 · A fixed workflow before an agent</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D3_1_workflow_first.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Prompt versus retrieval on demand</b><br>Put the whole handbook in the prompt, or fetch the sections a question needs<ul><li>Count what the whole handbook costs in every call</li><li>Fetch only the sections a question needs</li><li>Choose between the two for a stated volume and budget</li></ul></td><td><a href="labs/D3_2_prompt_or_retrieval.ipynb">Lab 3.2 · Whole handbook or retrieved sections</a> <span class="muted">(30 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D3_2_prompt_or_retrieval.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Keyword and embedding search over a small corpus</b><br>Two ways to find the right section, scored on questions with known answers<ul><li>Normalise Arabic text before keyword search</li><li>Build keyword and embedding search over the handbook</li><li>Score search on hit at 1 and recall at 3</li></ul></td><td><a href="labs/D3_3_search.ipynb">Lab 3.3 · Keyword and embedding search</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D3_3_search.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Citations and saying no answer exists</b><br>An answer cites its section, and a question the handbook does not answer gets a refusal<ul><li>Write a grounded prompt that cites section ids</li><li>Decline when the retrieved sections hold no answer</li><li>Score correctness, citation accuracy and refusals by code</li></ul></td><td><a href="labs/D3_4_grounded_answers.ipynb">Lab 3.4 · Ground and score answers on 30 questions</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D3_4_grounded_answers.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-purple"><div><div class="t">Day 4 · 4 sessions · 4 labs</div><h3>Measuring and choosing</h3></div><a class="btn" href="slides/day4.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Error analysis on the first traces</b><br>Read before you measure: the failures name the checks<ul><li>Write open notes on real traces before choosing metrics</li><li>Group notes into failure types and count them</li><li>Pick the fix with the largest share of failures</li></ul></td><td><a href="labs/D4_1_error_analysis.ipynb">Lab 4.1 · Error analysis on the first traces</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D4_1_error_analysis.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>A small evaluation set from real tasks</b><br>Forty cases drawn from what the desk is really asked, each with its check<ul><li>Sample evaluation cases from real requests by kind</li><li>Write an expected result a check can test</li><li>Version and freeze the set before comparing anything</li></ul></td><td><a href="labs/D4_2_eval_set.ipynb">Lab 4.2 · A small evaluation set from real tasks</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D4_2_eval_set.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Code checks and one model-graded check</b><br>Code checks for what code can see, one grader for the rest, checked against people<ul><li>Write code checks for schema, citation and refusal</li><li>Write one model grader for faithfulness</li><li>Measure the grader's agreement with officer labels</li></ul></td><td><a href="labs/D4_3_checks_and_grader.ipynb">Lab 4.3 · Code checks and one grader</a> <span class="muted">(30 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D4_3_checks_and_grader.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Open-weight versus hosted models and licences</b><br>Quality, latency, cost and licence for three candidates, then one justified choice<ul><li>Run one evaluation set on three models through one gateway</li><li>Report quality, latency and cost per request</li><li>Read a model licence and a hosting term before choosing</li></ul></td><td><a href="labs/D4_4_model_choice.ipynb">Lab 4.4 · Choose among three models</a> <span class="muted">(35 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/dev-llm-201/blob/main/labs/D4_4_model_choice.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-amber"><div><div class="t">Capstone</div><h3>Capstone: a grounded help-desk assistant and its defence</h3></div><a class="btn" href="slides/capstone.html">Open the slides</a></div>
+<div class="scroll"><table><tr><td>A grounded bilingual help-desk assistant, submitted as a repository whose README reports a 30-case evaluation from two runs and a model choice, with a ten-minute defence</td></tr></table></div>
+</div>
+<h2>Capstone</h2>
+<div class="two">
+<div><p>A grounded bilingual help-desk assistant, submitted as a repository whose README reports a 30-case evaluation from two runs and a model choice, with a ten-minute defence</p><p><b>What you submit:</b> Individual. A public GitHub repository link: Rafeef rebuilt for the municipality's Parks and Facilities Bookings handbook (labs/capstone/), whose README reports the 30-case evaluation from two runs, the model choice with quality, latency and cost, and the data classification, with the run logs and the commit history kept. Then a ten-minute defence: six minutes of talk, then four of questions in which the assessor swaps the model alias and the participant reruns the evaluation and explains what changed.</p><p><b>Format:</b> 6 min talk and demo · 4 min Q&amp;A</p></div>
+<div><h3>Rubric</h3><div class="bar c-teal"><span>Grounded answering on the 30 cases from two runs: correctness, citation accuracy and refusals<i style="--w:100%"></i></span><b>30%</b></div><div class="bar c-cyan"><span>Structured outputs and tools: schemas that validate, tool errors handled, confirmation before a booking<i style="--w:67%"></i></span><b>20%</b></div><div class="bar c-coral"><span>Prompts as versioned code, with untrusted text kept apart from instructions<i style="--w:50%"></i></span><b>15%</b></div><div class="bar c-purple"><span>Model choice from measured quality, latency and cost through one gateway<i style="--w:67%"></i></span><b>20%</b></div><div class="bar c-amber"><span>Repository and responsible use: reproducible runs, data classification, AI disclosure<i style="--w:50%"></i></span><b>15%</b></div></div>
+</div>
+<h2>Outcomes</h2>
+<p>By the end of the course, participants can:</p>
+<div class="day"><div class="scroll"><table>
+<tr><th></th><th>Outcomes</th><th>Level</th><th>Evidence</th></tr>
+<tr><td><b>LO1</b></td><td>Distinguish the chat-message, item-list and provider-neutral response shapes of model APIs, given three raw request and response pairs</td><td>Awareness</td><td>pairs annotated field by field, checked against a reference</td></tr>
+<tr><td><b>LO2</b></td><td>Implement prompts as versioned templates that keep instructions apart from untrusted user text, given four tasks and 20 test inputs</td><td>Applied</td><td>a run log of pass rates across two revisions</td></tr>
+<tr><td><b>LO3</b></td><td>Implement structured outputs that validate against a schema, with a bounded retry and a fallback, given 50 labelled synthetic citizen requests</td><td>Applied</td><td>schema-valid rate and field accuracy</td></tr>
+<tr><td><b>LO4</b></td><td>Configure tool calling with typed tools, recovery from tool errors and confirmation before state changes, given three tools over a synthetic case database</td><td>Applied</td><td>passing integration tests and ten saved traces</td></tr>
+<tr><td><b>LO5</b></td><td>Measure quality, latency and cost per request for three candidate models, given the evaluation set and one gateway</td><td>Applied</td><td>a results table and a justified model choice</td></tr>
+<tr><td><b>LO6</b></td><td>Build a grounded answering feature that cites sources and declines when the documents hold no answer, given a synthetic handbook and 30 questions, some unanswerable</td><td>Performance</td><td>correctness, citation accuracy and refusal rate from two runs, defended live</td></tr>
+</table></div></div>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card c-teal"><h3>Language model access through a provider-neutral endpoint</h3><p>a locally served open-weight model · a hosted open-weight model on a free tier · any commercial API</p></div>
+<div class="card c-cyan"><h3>Provider-neutral model gateway</h3><p>LiteLLM · agentgateway</p></div>
+<div class="card c-coral"><h3>Schema validation and constrained output</h3><p>Pydantic · Instructor · Outlines</p></div>
+<div class="card c-purple"><h3>Search over a small corpus</h3><p>SQLite full-text search · Sentence Transformers with FAISS</p></div>
+<div class="card c-green"><h3>Evaluation and tracing</h3><p>promptfoo · Inspect · Langfuse</p></div>
+</div>
+<h2>Before you start</h2>
+<h3>Prerequisites</h3>
+<ul><li>Writes and tests Python that calls an HTTP API</li><li>Explains tokens, context windows and sampling at the depth of FND-AIC-102</li><li>Setup: a laptop CPU with uv, or Google Colab, and a free OpenRouter key. Nothing downloads a model. Without a key the labs run on a scripted stand-in model. Run 00_setup_check before Day 1; see labs/README.md.</li></ul>
+<div class="note tip">The labs are notebooks. Open each one in Google Colab from the table above, or clone the repository and run them locally.</div>
+<h2>Sources</h2>
+<h3>Model APIs and gateways</h3>
+<ul><li><a href="https://www.openresponses.org/specification">Open Responses: specification</a></li><li><a href="https://openrouter.ai/docs/api/reference/limits">OpenRouter: API rate limits</a></li><li><a href="https://openrouter.ai/api/v1/models">OpenRouter: models list with prices (read on 2026-11-24)</a></li><li><a href="https://openrouter.ai/api/v1/embeddings/models">OpenRouter: embedding models list (read on 2026-11-24)</a></li></ul>
+<h3>Models and licences</h3>
+<ul><li><a href="https://huggingface.co/api/models/google/gemma-4-31B-it">Hugging Face: google/gemma-4-31B-it model card metadata</a></li><li><a href="https://gemma.ai/resources/apache-2/">Gemma 4 licence (Apache License 2.0)</a></li><li><a href="https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16">Hugging Face: NVIDIA Nemotron 3 Ultra model card metadata</a></li><li><a href="https://openmdw.ai/license/1-1/">OpenMDW License 1.1</a></li></ul>
+<h3>Search</h3>
+<ul><li><a href="https://www.sqlite.org/fts5.html">SQLite FTS5 extension</a></li></ul>
+<h3>National references</h3>
+<ul><li><a href="https://sdaia.gov.sa/ar/SDAIA/about/Files/GenAIGuidelinesForGovernmentARCompressed.pdf">مبادئ الذكاء الاصطناعي التوليدي للجهات الحكومية (سدايا، مايو 2025)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf">Generative Artificial Intelligence Guidelines for Government (SDAIA, May 2025)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf">Data Classification Policy (National Data Management Office)</a></li><li><a href="https://sdaia.gov.sa/ar/SDAIA/about/Documents/DataClassificationPolicyAr.pdf">سياسة تصنيف البيانات (مكتب إدارة البيانات الوطنية)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf">Personal Data Protection Law</a></li><li><a href="https://sdaia.gov.sa/ar/SDAIA/about/Documents/PersonalDataProtectionLawAr.pdf">نظام حماية البيانات الشخصية</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf">AI Ethics Principles (SDAIA)</a></li></ul>
+<h2>Files and links</h2>
+<div class="files">
+<a href="practice.html"><b>practice.html</b><span>Practice questions with feedback</span></a>
+<a href="index.md"><b>index.md</b><span>This page as Markdown, for an AI assistant</span></a>
+<a href="llms.txt"><b>llms.txt</b><span>The course for AI assistants (llms.txt)</span></a>
+<a href="https://github.com/SDAIAAcademy/dev-llm-201"><b>SDAIAAcademy/dev-llm-201</b><span>The course repository</span></a>
+</div>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Building Applications on Language Models<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit c8c2624</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:19:22Z","version":"2027.1.0","commit":"c8c2624"},"course":{"id":"dev-llm-201","code":"DEV-LLM-201","title":"Building Applications on Language Models","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-llm-201/","repo":"SDAIAAcademy/dev-llm-201","home":"index.html"},"ai":{"context":{"course":"context/course.md","courseJs":"context/course.js","day":null,"llms":"llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · Calling models without lock-in · Building Applications on Language Models</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day1.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Building Applications on Language Models" data-track="ai-engineering" data-day="Day 1">
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Building Applications on Language Models</div>
+  <h1>Calling models without lock-in</h1>
+  <p class="lead mt">Day 1: Three API shapes, one gateway, the settings that change an answer, and a client that survives the network</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>DEV-LLM-201</span></div>
+  <aside class="notes"><p>Welcome the room. Ask two questions by show of hands: who has called a model from code, and who has had a model's reply break a program that read it. This is a 200-level course: participants already write and test Python that calls an HTTP API, and FND-AIC-102 covered tokens, context windows and sampling. Day 1 moves quickly through calls and settings and spends its time on the habits that keep an application provider-neutral.</p></aside>
+</section>
+
+<section class="slide" id="four-days-one-assistant" data-label="The course" data-n="2">
+  <div class="kicker">The course at a glance</div>
+  <h2>Four days build one help-desk assistant; the fifth defends it</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-teal"><h4>Day 1 · Calls</h4><p class="small mb0">Three API shapes, one gateway, settings, a client that survives the network, prompts as versioned files.</p></div>
+    <div class="card c-cyan"><h4>Day 2 · Data and tools</h4><p class="small mb0">Untrusted text, validated outputs, typed tools, confirmation before a write.</p></div>
+    <div class="card c-coral"><h4>Day 3 · Grounding</h4><p class="small mb0">Workflows first, prompt or retrieval, two kinds of search, citations and refusals.</p></div>
+    <div class="card c-purple"><h4>Day 4 · Measuring</h4><p class="small mb0">Error analysis, a small evaluation set, code checks and a grader, a model choice.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Capstone day.</b> A grounded bilingual help-desk assistant in a public repository, whose README reports a 30-case evaluation from two runs and a model choice, defended in ten minutes.</div>
+  <aside class="notes"><p>One sentence per day, no teaching yet. Say that each day adds one capstone criterion: grounded answers, structured outputs and tools, prompts as code, a measured model choice, and a reproducible, responsible repository.</p></aside>
+</section>
+
+<section class="slide" id="ai-policy" data-label="How we work" data-n="3">
+  <div class="kicker">How this course uses AI</div>
+  <h2>AI off for the first raw call and the supervised check, a tutor in the labs, anything in the capstone</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-navy"><h4>AI off</h4><p class="small mb0">The first raw API call in Lab 1.1, and the supervised check on the capstone day.</p></div>
+    <div class="card c-teal"><h4>AI tutor</h4><p class="small mb0">In the labs an assistant may explain an error or an idea. It does not write your solution.</p></div>
+    <div class="card c-coral"><h4>AI full</h4><p class="small mb0">In the capstone any tool is allowed, because you defend every line live.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>Data first.</b> Before any file reaches a model, you check its classification. Lab 1.1 starts there.</div>
+  <aside class="notes"><p>Say the policy out loud and say why: the supervised check asks participants to read a raw response and write a request body without help, so the first raw call is theirs. The policy comes from the catalog entry, not from the trainer.</p></aside>
+</section>
+
+<section class="slide" id="al-qatad-help-desk" data-label="Case study" data-n="4">
+  <div class="kicker">One case study all week</div>
+  <h2>Al-Qatad's permits help desk and its assistant, Rafeef</h2>
+  <p class="lead">A fictional city municipality issues four public space permits: food truck, street filming, temporary tent and community event. You build <b>Rafeef</b> (<span class="ar">رفيف</span>), the desk's bilingual assistant.</p>
+  <div class="cols cols-3 gap-s mt-s">
+    <div class="card c-teal flat"><h4>Policy handbook</h4><p class="small mb0">18 sections, each in English and Arabic: permits, fees, inspections, appeals, personal data.</p></div>
+    <div class="card c-cyan flat"><h4>Case database</h4><p class="small mb0">160 cases, their status and missing documents, and the inspection slots of the coming weeks.</p></div>
+    <div class="card c-coral flat"><h4>Citizens' requests</h4><p class="small mb0">Messages in Arabic and English that ask for a status, a fee, a booking or a complaint.</p></div>
+  </div>
+  <aside class="notes"><p>Name the roles. The head of the help desk decides what Rafeef may do. The senior permits officer owns the handbook and approves inspection bookings that need an officer. The data protection officer owns the classification register. The platform engineer runs the case database and the gateway. The participant plays the AI engineer. Everything is synthetic and committed in labs/data/; the labs' "today" is 1 February 2027. Problems are planted in the data; do not reveal them. The trainer pack lists each one.</p></aside>
+</section>
+
+<section class="slide" id="setup-check" data-label="Setup" data-n="5">
+  <div class="kicker">Lab environment</div>
+  <h2>Get a free key, then run the setup check</h2>
+  <div class="cols cols-2">
+    <ol class="bullets">
+      <li>Create a free key at <b>openrouter.ai</b>. Put it in <code>labs/.env</code>, or in Colab's Secrets as <code>OPENROUTER_API_KEY</code>.</li>
+      <li>Run <code>00_setup_check.ipynb</code>. It prints which model answered.</li>
+      <li>No key, or a refused key? The labs run on a <b>scripted stand-in</b>: same code, rule-based answers, no model.</li>
+    </ol>
+    <pre class="code s" data-file="terminal (local option)"><code class="language-bash">git <span class="hljs-built_in">clone</span> https://github.com/SDAIAAcademy/dev-llm-201
+<span class="hljs-built_in">cd</span> dev-llm-201/labs
+<span class="hljs-built_in">cp</span> .env.example .<span class="hljs-built_in">env</span>    <span class="hljs-comment"># paste your key</span>
+uv <span class="hljs-built_in">sync</span>
+uv run jupyter lab</code></pre>
+  </div>
+  <aside class="notes"><p>Everyone runs the setup check now. Common failures: a key pasted with quotes (401: the gateway says so and names DESK_PROVIDER=standin as the way out), a busy free model (429: the gateway retries and falls back), a proxy that blocks the provider (use Colab). The stand-in is not a model: when a participant reports a number from it, say "stand-in" out loud. On Windows with a deep folder, set UV_PROJECT_ENVIRONMENT to a short path before uv sync.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-label="Agenda" data-n="6">
+  <div class="kicker">Today</div>
+  <h2>Calling models without lock-in</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Three API shapes and gateways</b><small>One request, three response shapes, and an alias that hides the provider</small></div></div><div class="item"><div><b>Session 2 · Sampling, reasoning effort and token limits</b><small>The request settings that change what comes back and what it costs</small></div></div><div class="item"><div><b>Session 3 · Streaming, retries and rate limits</b><small>A client that streams, retries what is worth retrying and stays under the limit</small></div></div><div class="item"><div><b>Session 4 · Templates, versions and diffs</b><small>Prompts kept as versioned files, run against fixed inputs and compared by pass rate</small></div></div></div>
+</section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-n="7">
+  <div class="kicker">Session 1</div>
+  <h1>Three API shapes and gateways</h1>
+  <ul class="bullets outcomes"><li>Classify the case data and name the endpoint each file may reach</li><li>Make a raw model call without an SDK</li><li>Read the chat-message, item-list and Open Responses shapes field by field</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="call-is-a-request" data-lo="LO1" data-label="One request" data-n="8" data-session="1">
+  <div class="kicker">What a model call is</div>
+  <h2>A model call is one HTTPS request with a JSON body</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="python"><code class="language-python">body = {<span class="hljs-string">&quot;model&quot;</span>: model, <span class="hljs-string">&quot;temperature&quot;</span>: <span class="hljs-number">0</span>,
+        <span class="hljs-string">&quot;messages&quot;</span>: [
+          {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;system&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: rules},
+          {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: question}]}
+r = client.post(<span class="hljs-string">&quot;/chat/completions&quot;</span>, json=body)
+r.raise_for_status()
+reply = r.json()</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Everything is in the body</h4><p class="small mb0">The model id, the messages, the settings. The model keeps no memory between calls: your code sends the history.</p></div>
+      <div class="card c-coral flat"><h4>An SDK is a wrapper</h4><p class="small mb0">Every client library builds this request. When it fails, the status code and the body are what you read.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Write this by hand in Lab 1.1, without AI. Point at the three things a participant must be able to read without help: the URL path, the body, and the status code. Ask: what changes in this code when the desk moves to another provider? Hold the answer for the gateway slide.</p></aside>
+</section>
+
+<section class="slide" id="chat-message-shape" data-lo="LO1" data-label="Chat-message" data-n="9" data-session="1">
+  <div class="kicker">Shape 1 · chat-message</div>
+  <h2>Chat Completions returns a list of choices, each with one message</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="response (abridged)"><code class="language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;choices&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;index&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;finish_reason&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;stop&quot;</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;assistant&quot;</span><span class="hljs-punctuation">,</span>
+               <span class="hljs-attr">&quot;content&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;…&quot;</span><span class="hljs-punctuation">,</span>
+               <span class="hljs-attr">&quot;tool_calls&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;usage&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;prompt_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">120</span><span class="hljs-punctuation">,</span>
+           <span class="hljs-attr">&quot;completion_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">30</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre>
+    <ul class="bullets">
+      <li>The text is in <code>choices[0].message.content</code></li>
+      <li>Why it stopped: <code>finish_reason</code> (<code>stop</code>, <code>length</code>, <code>tool_calls</code>)</li>
+      <li>A tool call's arguments arrive as a <b>JSON string</b> inside the JSON</li>
+      <li>Nearly every provider and gateway accepts this shape</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>This is the common denominator: free routes, local servers and gateways all speak it. Stress the stop signal: a reply cut by the token limit looks like a normal one until you read finish_reason. The numbers in the snippet are illustrative.</p></aside>
+</section>
+
+<section class="slide" id="item-list-shape" data-lo="LO1" data-label="Item-list" data-n="10" data-session="1">
+  <div class="kicker">Shape 2 · item-list</div>
+  <h2>The Responses API returns a list of typed items</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="response (abridged)"><code class="language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;completed&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;output&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+   <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;reasoning&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;summary&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;message&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;assistant&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;content&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;output_text&quot;</span><span class="hljs-punctuation">,</span>
+                 <span class="hljs-attr">&quot;text&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;…&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;usage&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;input_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">64</span><span class="hljs-punctuation">,</span>
+           <span class="hljs-attr">&quot;output_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">77</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre>
+    <ul class="bullets">
+      <li>One reply can hold several items: reasoning, a message, a function call</li>
+      <li>The text is <b>not</b> always the first item: find the message</li>
+      <li>The stop signal is the response's <code>status</code></li>
+      <li>Token fields are named <code>input_tokens</code> and <code>output_tokens</code></li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Why items: a modern reply mixes hidden reasoning, text and tool calls, and each needs different handling. The classic bug is reading output[0] as the text. On a gateway, send store false and keep the history yourself: most servers do not keep Responses state for you.</p></aside>
+</section>
+
+<section class="slide" id="open-responses-shape" data-lo="LO1" data-label="Open Responses" data-n="11" data-session="1">
+  <div class="kicker">Shape 3 · provider-neutral</div>
+  <h2>Open Responses is an open specification of the item shape</h2>
+  <table class="t small">
+    <tr><th>What the specification fixes</th><th>Why it matters</th></tr>
+    <tr><td>Every item has <code>id</code>, <code>type</code> and <code>status</code></td><td>A client handles items the same way, whoever served them</td></tr>
+    <tr><td>Common item types: <code>message</code>, <code>function_call</code>, <code>reasoning</code></td><td>Tool calls and text look the same on every provider</td></tr>
+    <tr><td>A provider's own item type carries its prefix and a colon, such as <code>acme:search_result</code></td><td>A client can skip what it does not know</td></tr>
+    <tr><td>Streaming as named events (<code>response.completed</code>)</td><td>One stream parser for many providers</td></tr>
+  </table>
+  <aside class="notes"><p>Open Responses is built on the Responses API and published as a vendor-neutral specification with its own compliance tests. In Lab 1.1 pair C, the item examplegw:route_info is a made-up vendor item: participants should notice they can ignore it safely. Do not claim which providers implement it; the specification page lists none. Sources: openresponses.org/specification.</p></aside>
+</section>
+
+<section class="slide" id="gateway-aliases" data-lo="LO1" data-label="Gateway" data-n="12" data-session="1">
+  <div class="kicker">Without lock-in</div>
+  <h2>The application names an alias; one file maps it to a model</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="gateway.toml (excerpt)"><code class="language-toml"><span class="hljs-attr">default</span> = <span class="hljs-string">&quot;gemma-31b&quot;</span>
+
+<span class="hljs-section">[aliases.gemma-31b]</span>
+<span class="hljs-attr">provider</span> = <span class="hljs-string">&quot;openrouter&quot;</span>
+<span class="hljs-attr">model</span> = <span class="hljs-string">&quot;google/gemma-4-31b-it:free&quot;</span>
+<span class="hljs-attr">fallbacks</span> = [<span class="hljs-string">&quot;gemma-26b-a4b&quot;</span>]</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Code says what, the file says who</h4><p class="small mb0"><code>G.chat(messages, alias="gemma-31b")</code> never mentions a provider. Swapping a model is a one-line edit.</p></div>
+      <div class="card c-cyan flat"><h4>Gateways do this at scale</h4><p class="small mb0">A provider-neutral gateway (LiteLLM, agentgateway) adds keys, budgets and logs in one place.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The course's gateway.py is deliberately small so participants can read all of it in ten minutes. Tool names are examples, not endorsements. Answer the earlier question: with an alias, a provider change touches the alias file, not the application.</p></aside>
+</section>
+
+<section class="slide" id="classify-before-sending" data-lo="LO1" data-label="Classification" data-n="13" data-session="1">
+  <div class="kicker">Before data leaves</div>
+  <h2>A file's classification decides which model may receive it</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The Data Classification Policy has four levels: <b>Top Secret, Secret, Restricted, Public</b></li>
+      <li>SDAIA's generative AI guidelines for government: employees do not enter data classified Restricted or higher into generative AI tools, and limit them to Public data</li>
+      <li>Personal data also falls under the Personal Data Protection Law</li>
+    </ul>
+    <div class="card c-coral"><h4>The register comes first</h4><p class="small mb0">For every file: its level, and the endpoint allowed to receive it. Writing it takes minutes; a leak cannot be called back.</p></div>
+  </div>
+  <aside class="notes"><p>The guideline passage is section 3.5, Privacy and Security, of the Generative AI Guidelines for Government (May 2025), read in the official Arabic: «عدم إدخال أي بيانات تصنف على مستوى مقيد فأعلى» and «قصر استخدام أدوات الذكاء الاصطناعي التوليدي على البيانات المصنفة على أنها بيانات عامة». Say which text is in force: the guideline as published in May 2025, version 1. Sources: the guideline and the Data Classification Policy, both in course.json.</p></aside>
+</section>
+
+<section class="slide" id="three-endpoints" data-lo="LO1" data-label="Endpoints" data-n="14" data-session="1">
+  <div class="kicker">Al-Qatad's own rule</div>
+  <h2>Three endpoints, and what each may receive</h2>
+  <table class="t small">
+    <tr><th>Endpoint</th><th>What it is</th><th>May receive</th></tr>
+    <tr><td><b>hosted-free</b></td><td>A shared free route on a hosted provider</td><td>Public only</td></tr>
+    <tr><td><b>entity-hosted</b></td><td>An open-weight model the municipality runs on its own servers</td><td>Public; Restricted under the municipality's own approval</td></tr>
+    <tr><td><b>none</b></td><td>No model at all</td><td>What no answer ever needs</td></tr>
+  </table>
+  <div class="callout tip small mt"><b>A parallel example.</b> The municipality's Markets and Kiosks Desk keeps kiosk owners' bank details: they go to <b>none</b>, because no answer about a kiosk licence needs them.</div>
+  <aside class="notes"><p>This table is the case organisation's own rule; it is not a national text, and it goes beyond one. The guideline makes no exception for a model the entity runs itself: it limits generative AI tools to Public data. The entity-hosted route for Restricted data is the case's assumption that the municipality's data management office approved its own hosted model after a risk assessment; say so, and say that a real entity confirms such an approval with its own data management office first. In the course every file is a synthetic training copy, so the labs may use the free route; the register records what the production file would be. Do not give the lab's answers here: the kiosk desk example is parallel, not the permits desk.</p></aside>
+</section>
+
+<section class="slide" id="check-shapes" data-n="15" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does the client do with an item it does not know?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-shapes-q1">
+    <p class="lead">A provider-neutral reply holds a <code>message</code> item and an item of type <code>acme:audit_note</code> that your client has never seen. What should the client do?</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">Handle the message item and skip the unknown vendor item</div>
+      <div class="opt" data-why="Treats any unknown field as a broken reply" data-k="B">Reject the whole reply as malformed and retry it</div>
+      <div class="opt" data-why="Assumes every item carries text meant for the applicant" data-k="C">Show the audit note to the applicant with the answer</div>
+      <div class="opt" data-why="Believes a vendor item means the request reached the wrong API" data-k="D">Switch to the chat-message shape and send it again</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> In Open Responses a provider's own item types carry its prefix, so a client can recognise them as extensions and ignore what it does not need.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. If many pick B, return to the Open Responses slide: the prefix and colon mark a vendor extension, not an error.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-1" data-auto="lab" data-lab="1.1" data-label="Lab 1.1" data-n="16" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.1 · 35 min</div><h2>One gateway, three models</h2><p class="lead small">Classify the desk's files and record which endpoint may receive each, make the first call by hand without AI help, annotate three raw request and response pairs, then swap models behind one gateway by editing its file only.</p><a class="nb" href="../labs/D1_1_one_gateway.ipynb">D1_1_one_gateway.ipynb</a></div><ul class="checklist"><li>Classify six files and record the endpoint each may reach <span class="min">6 min</span></li><li>The first raw call by hand, AI off <span class="min">7 min</span></li><li>Annotate three raw pairs field by field <span class="min">8 min</span></li><li>Three aliases in the gateway file, one calling function <span class="min">7 min</span></li><li>Swap the model by editing the file only <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Give the default alias a fallback order for a busy free model</li></ul></div>
+  <aside class="notes"><p>Graded lab: the three pairs annotated field by field and checked against the reference are the evidence for LO1. Step 2 is AI off: walk the room and make sure nobody pastes the call from an assistant. Typical problems: a 401 from a refused key (set DESK_PROVIDER=standin and continue), posting to the wrong path (/v1 is already in the base URL), forgetting raise_for_status. In step 3 most miss that B's text is in the second item and that C has no text at all, only a function call. Early finishers: the stretch adds a fallback order. Lab 1.1 is a graded lab: the register and the annotation are its evidence.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-n="17">
+  <div class="kicker">Session 2</div>
+  <h1>Sampling, reasoning effort and token limits</h1>
+  <ul class="bullets outcomes"><li>Predict how temperature changes repeated answers</li><li>Detect a reply cut by the token limit</li><li>Price a setting in tokens before choosing it</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="recap-tokens" data-lo="LO1" data-label="Recap" data-n="18" data-session="2">
+  <div class="kicker">Recap from FND-AIC-102</div>
+  <h2>A model picks one token at a time; settings shape the pick</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>1 · Predict</b>a probability for every next token</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>2 · Sample</b>one token, shaped by the settings</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>3 · Append</b>and repeat</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Stop</b>at an end token or the limit</div>
+  </div>
+  <p class="small mt">Tokens are also the unit of price and of the context window. Arabic text usually takes more tokens than the same English text.</p>
+  <aside class="notes"><p>One slide only: FND-AIC-102 teaches this in depth. If several participants have not taken it, point them to it and keep moving. The rest of the session is about the request fields that act on steps 2 and 4.</p></aside>
+</section>
+
+<section class="slide" id="temperature" data-lo="LO1" data-label="Temperature" data-n="19" data-session="2">
+  <div class="kicker">Sampling settings</div>
+  <h2>Temperature trades repeatability for variety</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>0</b>: the most likely token almost every time; repeated calls barely differ</li>
+      <li><b>Higher</b>: less likely tokens get a chance; wording varies</li>
+      <li><code>top_p</code> cuts the tail of unlikely tokens</li>
+      <li>A <code>seed</code> makes repeats more alike where the provider supports it</li>
+    </ul>
+    <div class="card c-coral"><h4>Not a guarantee</h4><p class="small mb0">Temperature 0 narrows the choice. It does not promise the same bytes on every provider or model version, so a program still checks what it reads.</p></div>
+  </div>
+  <aside class="notes"><p>Lab 1.2 step 1 measures this: five samples at 0 and at 1, and the number of distinct replies. With the stand-in the numbers are scripted; with a real model, expect a few distinct replies at 1 and occasionally more than one at 0.</p></aside>
+</section>
+
+<section class="slide" id="token-limit-cuts" data-lo="LO1" data-label="Token limit" data-n="20" data-session="2">
+  <div class="kicker">The limit you set</div>
+  <h2>A reply cut by the token limit looks normal until you read the stop signal</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Kiosk owner</span>What do I need to renew my kiosk licence?</div>
+      <div class="msg ai bad"><span class="who">max_tokens = 12</span>To renew your kiosk licence, upload the trade certificate and</div>
+    </div>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Read the stop signal</h4><p class="small mb0"><code>finish_reason == "length"</code> or <code>status == "incomplete"</code>: the reply was cut.</p></div>
+      <div class="card c-coral flat"><h4>Never pass it on</h4><p class="small mb0">A cut JSON object does not parse; a cut sentence misleads. Raise the limit or ask for less.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The example is the Markets and Kiosks Desk, written for the slide. In Lab 1.2 step 2 participants write is_cut() for Rafeef's replies. Ask: where in your own code would a cut reply go unnoticed?</p></aside>
+</section>
+
+<section class="slide" id="reasoning-effort" data-lo="LO1 LO5" data-label="Reasoning effort" data-n="21" data-session="2">
+  <div class="kicker">Hidden tokens</div>
+  <h2>Reasoning effort buys thinking with output tokens you pay for</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal flat"><h4>Low</h4><p class="small mb0">Short hidden reasoning. Enough for lookups and extraction.</p></div>
+    <div class="card c-cyan flat"><h4>Medium</h4><p class="small mb0">More reasoning, more latency. For multi-step questions.</p></div>
+    <div class="card c-coral flat"><h4>High</h4><p class="small mb0">The most tokens and the slowest reply. Rarely needed at a help desk.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>Check the route.</b> Some models ignore <code>reasoning_effort</code>, some refuse it. Read the model's page before relying on it, and read the reasoning tokens in the usage field.</div>
+  <aside class="notes"><p>Reasoning tokens appear in usage, under completion_tokens_details or output_tokens_details, and are billed as output. Lab 1.2 step 3 tabulates output tokens and latency per effort.</p></aside>
+</section>
+
+<section class="slide" id="settings-per-task" data-lo="LO1" data-label="Settings table" data-n="22" data-session="2">
+  <div class="kicker">A parallel example</div>
+  <h2>Each kind of task gets its own settings, written down</h2>
+  <table class="t small">
+    <tr><th>Kiosk desk task</th><th>Temperature</th><th>Max tokens</th><th>Effort</th><th>Because</th></tr>
+    <tr><td>Read the licence number from a message</td><td>0</td><td>40</td><td>none</td><td>A program reads it</td></tr>
+    <tr><td>Write a renewal reminder an officer edits</td><td>0.7</td><td>200</td><td>none</td><td>Wording may vary</td></tr>
+    <tr><td>Explain a market rule from its text</td><td>0</td><td>250</td><td>low</td><td>Facts must match the source</td></tr>
+  </table>
+  <p class="small mt">The table lives next to the prompts, so a reviewer sees why each call is set the way it is.</p>
+  <aside class="notes"><p>This is the kiosk desk, not Rafeef: participants write Rafeef's own table in Lab 1.2 step 4. Ask the room for one task where a high temperature would be harmful.</p></aside>
+</section>
+
+<section class="slide" id="price-a-setting" data-lo="LO5" data-label="Cost" data-n="23" data-session="2">
+  <div class="kicker">Price before you choose</div>
+  <h2>Cost per request is tokens in and out times their prices</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="python"><code class="language-python">usd = (reply.input_tokens * price_in
+       + reply.output_tokens * price_out) / <span class="hljs-number">1e6</span></code></pre>
+    <table class="t small">
+      <tr><th>Paid route, per million tokens</th><th>In</th><th>Out</th></tr>
+      <tr><td>Gemma 4 31B</td><td>0.20</td><td>0.40</td></tr>
+      <tr><td>Gemma 4 26B A4B</td><td>0.0765</td><td>0.255</td></tr>
+      <tr><td>Nemotron 3 Ultra</td><td>0.50</td><td>2.20</td></tr>
+    </table>
+  </div>
+  <p class="xsmall muted mt-s">US dollars, read from OpenRouter's models list on 2026-11-24. The free routes of the same models cost nothing and are rate-limited.</p>
+  <aside class="notes"><p>Prices change: the price sheet in labs/data has its reading date, and the trainer reads the list again the week before the cohort. Output is usually dearer than input, which is why reasoning effort matters. Sources: openrouter.ai/api/v1/models.</p></aside>
+</section>
+
+<section class="slide" id="check-settings" data-n="24" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which setting fits field extraction?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-settings-q1">
+    <p class="lead">The kiosk desk will read a licence number and an expiry date out of each owner's message, and a program will store them. Which setting do you choose?</p>
+    <div class="opts">
+      <div class="opt" data-why="Assumes variety helps a field that has exactly one right value" data-k="A">Temperature 1.0 so the model explores phrasings</div>
+      <div class="opt" data-why="Believes a lower cap makes output more accurate rather than only shorter" data-k="B">Temperature 0.7 with max_tokens 5 to keep it brief</div>
+      <div class="opt" data-ok data-k="C">Temperature 0, a limit with room for the whole object, a check on the stop signal</div>
+      <div class="opt" data-why="Assumes more hidden reasoning is always worth its tokens" data-k="D">High reasoning effort, since dates are hard</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A program reads the fields, so they should come out the same each time and whole; a cut object does not parse.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. If the room splits towards D, ask what the extra tokens buy for a date that is written in the message.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-2" data-auto="lab" data-lab="1.2" data-label="Lab 1.2" data-n="25" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.2 · 30 min</div><h2>Settings that change the answer</h2><p class="lead small">Send the same desk question under different settings, count distinct answers, catch a reply cut by the token limit, read what reasoning effort adds in tokens, and write a settings table for four kinds of task.</p><a class="nb" href="../labs/D1_2_settings.ipynb">D1_2_settings.ipynb</a></div><ul class="checklist"><li>Five samples at two temperatures <span class="min">7 min</span></li><li>A reply cut by the token limit <span class="min">6 min</span></li><li>Reasoning effort and what it costs <span class="min">7 min</span></li><li>A settings table for four kinds of task <span class="min">6 min</span></li><li>Tokens and cost per setting <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Fix a seed and see what it does and does not promise</li></ul></div>
+  <aside class="notes"><p>Watch for participants passing the same seed to all five samples (then temperature 1 looks like 0). Some free routes reject reasoning_effort: the gateway returns the error; tell them to note it in the table. Stand-in numbers are scripted: say so when someone reads them out.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-n="26">
+  <div class="kicker">Session 3</div>
+  <h1>Streaming, retries and rate limits</h1>
+  <ul class="bullets outcomes"><li>Measure time to first token on a streamed reply</li><li>Retry with backoff and honour Retry-After</li><li>Stay under a provider's rate limit with a client-side limiter</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="time-to-first-token" data-lo="LO1" data-label="Streaming" data-n="27" data-session="3">
+  <div class="kicker">What the user feels</div>
+  <h2>Streaming shows the first words while the rest is still being written</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="python"><code class="language-python">t0 = time.perf_counter()
+<span class="hljs-keyword">for</span> piece <span class="hljs-keyword">in</span> G.stream(messages):
+    <span class="hljs-keyword">if</span> first <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        first = time.perf_counter() - t0
+    show(piece)</code></pre>
+    <ul class="bullets">
+      <li><b>Time to first token</b> is what a person feels as speed</li>
+      <li>Total time still matters for cost and for a program waiting on the whole reply</li>
+      <li>Leaving the loop early closes the stream</li>
+      <li>Never parse JSON before the stream has ended</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>In live mode G.stream reads server-sent events (lines starting with "data: "). The stand-in fakes the pieces with short sleeps, so its timings are scripted. Ask: which of Rafeef's tasks should stream, and which should not? Extraction should not: a program waits for the whole object anyway.</p></aside>
+</section>
+
+<section class="slide" id="retry-or-not" data-lo="LO1" data-label="Which errors" data-n="28" data-session="3">
+  <div class="kicker">Errors are not all alike</div>
+  <h2>Retry what may pass later; fix what will fail again</h2>
+  <table class="t small">
+    <tr><th>Status</th><th>Meaning</th><th>Retry?</th></tr>
+    <tr><td>429</td><td>Rate limited</td><td>Yes, after <code>Retry-After</code></td></tr>
+    <tr><td>500, 502, 503, 504, a timeout</td><td>The server or the network failed</td><td>Yes, with backoff</td></tr>
+    <tr><td>400, 422</td><td>The request is wrong</td><td>No: fix the body</td></tr>
+    <tr><td>401, 403</td><td>The key is wrong or not allowed</td><td>No: fix the key</td></tr>
+    <tr><td>404</td><td>No such model or path</td><td>No: fix the alias file</td></tr>
+  </table>
+  <aside class="notes"><p>Retrying a 400 burns the daily quota and hides the bug. A 404 on a model is common with free routes, which come and go: the fix is in gateway.toml, which is exactly why aliases exist.</p></aside>
+</section>
+
+<section class="slide" id="backoff-jitter" data-lo="LO1" data-label="Backoff" data-n="29" data-session="3">
+  <div class="kicker">How long to wait</div>
+  <h2>Wait longer after each failure, add jitter, and obey Retry-After</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Attempt 1</b>fails: wait 0.1 s + jitter</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Attempt 2</b>fails: wait 0.2 s + jitter</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Attempt 3</b>429 with Retry-After: wait what the server says</div>
+    <div class="arrow">→</div>
+    <div class="step c-navy"><b>Give up</b>after the last retry: raise</div>
+  </div>
+  <div class="callout tip small mt"><b>Why jitter.</b> When a hundred clients fail together and retry on the same schedule, they fail together again. A random part spreads them out.</div>
+  <aside class="notes"><p>The base delay is small in the lab so the scripted server runs quickly; in production start nearer one second. Lab 1.3 step 3 writes post_with_retry against a test server that fails in a fixed order: 429, then 503, then success.</p></aside>
+</section>
+
+<section class="slide" id="free-route-limits" data-lo="LO1 LO5" data-label="Rate limits" data-n="30" data-session="3">
+  <div class="kicker">The free route's limits</div>
+  <h2>Free models allow 20 requests a minute and 50 a day</h2>
+  <div class="cols cols-3">
+    <div class="stat"><div class="big">20</div><div class="lbl">requests a minute</div></div>
+    <div class="stat"><div class="big">50</div><div class="lbl">requests a day, under 10 credits bought</div></div>
+    <div class="stat"><div class="big">1,000</div><div class="lbl">requests a day once 10 credits were bought</div></div>
+  </div>
+  <p class="small mt">Plan the labs around them: quick mode, the response cache, and a limiter in the client.</p>
+  <aside class="notes"><p>From OpenRouter's limits page, read on 2026-11-24. The full runs of Labs 2.2 (50 requests) and 4.4 (three models) need more than 50 requests a day: quick mode (DESK_QUICK=1) and the cache keep a participant inside the free tier. Buying credits is the organisation's decision, not the trainer's. Sources: openrouter.ai/docs/api/reference/limits.</p></aside>
+</section>
+
+<section class="slide" id="client-limiter" data-lo="LO1" data-label="Limiter" data-n="31" data-session="3">
+  <div class="kicker">Wait before you are refused</div>
+  <h2>A limiter in the client keeps the last minute under the quota</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="the idea"><code class="language-python">sent = [t <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> sent <span class="hljs-keyword">if</span> now - t &lt; <span class="hljs-number">60</span>]
+<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(sent) &gt;= <span class="hljs-number">20</span>:
+    sleep(<span class="hljs-number">60</span> - (now - sent[<span class="hljs-number">0</span>]))
+sent.append(now)</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Test it with a fake clock</h4><p class="small mb0">Pass the clock and the sleep in, and a simulated minute takes no time at all.</p></div>
+      <div class="card c-coral flat"><h4>One limiter per quota</h4><p class="small mb0">Two notebooks on one key share one quota: the provider counts the key, not the notebook.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Lab 1.3 step 4. The fake clock is the point: rate-limit code that can only be tested by waiting a minute does not get tested.</p></aside>
+</section>
+
+<section class="slide" id="fallback-order" data-lo="LO1" data-label="Fallback" data-n="32" data-session="3">
+  <div class="kicker">When one model stays down</div>
+  <h2>After its retries, try the next alias in a fixed order</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The fallback list lives in the alias file, not in code</li>
+      <li>Log which alias answered: a quality drop may be a silent fallback</li>
+      <li>A fallback model must pass the same evaluation as the first</li>
+    </ul>
+    <div class="card c-coral"><h4>What goes wrong</h4><p class="small mb0">A fallback to a model nobody measured: the desk keeps answering, but worse, and nobody knows why.</p></div>
+  </div>
+  <aside class="notes"><p>Day 4 measures three candidates; whatever is in the fallback list should be among them. Ask: what would the head of the help desk want to see in the log when the desk ran on its fallback for a day?</p></aside>
+</section>
+
+<section class="slide" id="check-retries" data-n="33" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>What should the client do with this error?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-retries-q1">
+    <p class="lead">A call to the free route answers 429 with the header <code>Retry-After: 4</code>. The client has retries left. What does it do?</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats a temporary limit as a permanent failure" data-k="A">Raise at once and show the applicant an error</div>
+      <div class="opt" data-ok data-k="B">Wait four seconds, then send the same request again</div>
+      <div class="opt" data-why="Ignores the server's own instruction and earns another 429" data-k="C">Retry immediately, three times in a row</div>
+      <div class="opt" data-why="Assumes a rate limit means the body is wrong" data-k="D">Shorten the prompt and send it again at once</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> 429 is temporary, and the server says when it will accept the request again.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. If anyone picks D, return to the error table: a 429 says nothing about the body.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-3" data-auto="lab" data-lab="1.3" data-label="Lab 1.3" data-n="34" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.3 · 35 min</div><h2>Streaming, retries and rate limits</h2><p class="lead small">Stream a reply and time its first token, sort ten provider errors into retry or not, write a retry with backoff, jitter and Retry-After against a flaky test server, add a limiter of 20 requests a minute and a fallback model.</p><a class="nb" href="../labs/D1_3_resilient_client.ipynb">D1_3_resilient_client.ipynb</a></div><ul class="checklist"><li>Stream a reply and time the first token <span class="min">7 min</span></li><li>Sort ten errors: retry or not <span class="min">6 min</span></li><li>Retry with backoff, jitter and Retry-After <span class="min">9 min</span></li><li>A client-side limit of 20 requests a minute <span class="min">7 min</span></li><li>Fall back after the retries run out <span class="min">6 min</span></li><li class="stretch">✱ Stretch: Stop a stream when the user leaves</li></ul></div>
+  <aside class="notes"><p>The test server is local and scripted, so this lab uses no quota. Common slips: sleeping before the first attempt, retrying a 400, and a limiter that never forgets old timestamps. Early finishers: the stretch closes a stream early.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-n="35">
+  <div class="kicker">Session 4</div>
+  <h1>Templates, versions and diffs</h1>
+  <ul class="bullets outcomes"><li>Keep a prompt as a versioned template file</li><li>Log a pass rate for each version on fixed test inputs</li><li>Change one version and read the diff against the log</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="prompt-is-code" data-lo="LO2" data-label="Prompts as code" data-n="36" data-session="4">
+  <div class="kicker">Where prompts live</div>
+  <h2>A prompt is code: a file, a version, a review</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal flat"><h4>A file</h4><p class="small mb0">One template per task in <code>prompts/</code>, next to the code that uses it.</p></div>
+    <div class="card c-cyan flat"><h4>A version</h4><p class="small mb0">The header says which version; the run log records it with every result.</p></div>
+    <div class="card c-coral flat"><h4>A review</h4><p class="small mb0">A change arrives as a diff with two log lines: before and after.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>What goes wrong.</b> A prompt edited in a notebook cell or a dashboard, with no version: nobody can say which wording produced last week's answers.</div>
+  <aside class="notes"><p>Ask who has seen a prompt changed in production without anyone knowing. The habit this session builds is cheap: a file, a number, a log line.</p></aside>
+</section>
+
+<section class="slide" id="template-anatomy" data-lo="LO2" data-label="Template" data-n="37" data-session="4">
+  <div class="kicker">A parallel example</div>
+  <h2>Instructions in the system part; the applicant's text only in the user part</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="prompts/kiosk_reminder.md"><code class="language-markdown">---
+name: kiosk<span class="hljs-emphasis">_reminder
+version: 3
+---
+[system]
+Write a renewal reminder for a market kiosk.
+Say that you are an AI assistant.
+[user]
+Licence record: {input}</span></code></pre>
+    <ul class="bullets">
+      <li>The header holds the name and the version</li>
+      <li><code>{input}</code> appears once, in the user part</li>
+      <li>Rules are sentences a reviewer can check</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>This is a Markets and Kiosks Desk template, written for the slide. Keeping the applicant's text out of the system part is the first defence against instructions hidden in data, which is Day 2, Session 1.</p></aside>
+</section>
+
+<section class="slide" id="checks-before-edits" data-lo="LO2" data-label="Test inputs" data-n="38" data-session="4">
+  <div class="kicker">Before changing a word</div>
+  <h2>Fix the test inputs and the checks first, then edit the prompt</h2>
+  <table class="t small">
+    <tr><th>Kiosk desk task</th><th>A pass means, checked by code</th></tr>
+    <tr><td>Read the licence number</td><td>Exactly the number, in its standard form, or NONE</td></tr>
+    <tr><td>Classify a message</td><td>One label from the fixed list, nothing else</td></tr>
+    <tr><td>Draft a reminder</td><td>Says it is an AI assistant, in the owner's language, under 80 words</td></tr>
+  </table>
+  <p class="small mt">Inputs and checks stay fixed across versions, so a change in the pass rate comes from the prompt.</p>
+  <aside class="notes"><p>Code checks are cheap and exact. Day 4 adds one model grader for what code cannot see. Ask: what would happen to the comparison if someone added two easy inputs between version 1 and version 2?</p></aside>
+</section>
+
+<section class="slide" id="run-log-line" data-lo="LO2" data-label="Run log" data-n="39" data-session="4">
+  <div class="kicker">The evidence</div>
+  <h2>Every run writes one log line: versions, model, passes</h2>
+  <pre class="code s" data-file="run_log.jsonl (kiosk desk, illustrative)"><code class="language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;v3&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;versions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;kiosk_reminder&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;licence_no&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;alias&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gemma-31b&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;provider&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;openrouter&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;passes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;kiosk_reminder&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;licence_no&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;pass_rate&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0.9</span><span class="hljs-punctuation">}</span></code></pre>
+  <div class="cols cols-3 gap-s mt-s">
+    <div class="card c-teal flat"><h4>Versions</h4><p class="small mb0">Which wording produced it.</p></div>
+    <div class="card c-cyan flat"><h4>Alias and provider</h4><p class="small mb0">Which model; stand-in runs say so.</p></div>
+    <div class="card c-coral flat"><h4>Passes per task</h4><p class="small mb0">Where the change helped or hurt.</p></div>
+  </div>
+  <aside class="notes"><p>The numbers on this slide are illustrative, for the kiosk desk. In Lab 1.4 the participant's log has two lines, v1 and v2, for Rafeef's four tasks: that log is the evidence for LO2.</p></aside>
+</section>
+
+<section class="slide" id="diff-and-noise" data-lo="LO2" data-label="Diffs" data-n="40" data-session="4">
+  <div class="kicker">Reading a change</div>
+  <h2>Read the diff, then rerun before you believe a small gain</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="diff"><code class="language-diff"> [system]
+<span class="hljs-deletion">-Write a renewal reminder for a market kiosk.</span>
+<span class="hljs-addition">+Write a renewal reminder for a market kiosk.</span>
+<span class="hljs-addition">+Reply in the owner&#x27;s language.</span></code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>One rule per change</h4><p class="small mb0">Then the log says which rule helped.</p></div>
+      <div class="card c-coral flat"><h4>Noise</h4><p class="small mb0">On a real model one input of twenty can flip between runs. Rerun both versions before you claim it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>With the stand-in, version 2 jumps a lot because the stand-in follows exactly the rules it recognises. Tell the room that a real model moves less and noisier, which is why the log keeps the provider.</p></aside>
+</section>
+
+<section class="slide" id="check-versions" data-n="41" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>Did version 2 help?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-versions-q1">
+    <p class="lead">Version 1 passed 16 of 20 inputs. Overnight someone changed two rules and three test inputs, and version 2 passed 18. What can you conclude?</p>
+    <div class="opts">
+      <div class="opt" data-why="Reads a higher number as proof even though the test itself changed" data-k="A">Version 2 is better by ten points</div>
+      <div class="opt" data-why="Assumes any change of rules must hurt" data-k="B">Version 2 is worse, since two rules changed at once</div>
+      <div class="opt" data-why="Believes a model's run-to-run noise is zero at temperature 0" data-k="C">The two rules explain exactly two of the new passes</div>
+      <div class="opt" data-ok data-k="D">Nothing yet: rerun both versions on the same fixed inputs</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The inputs changed with the prompt, so the two pass rates measure different tests.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Use it to restate the rule: inputs and checks are fixed before the prompt changes.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-4" data-auto="lab" data-lab="1.4" data-label="Lab 1.4" data-n="42" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.4 · 35 min</div><h2>Raise a versioned prompt's pass rate</h2><p class="lead small">Run four prompt templates for the desk's tasks on 20 test inputs with code checks, log the pass rate of version 1, read the failures, write version 2 with a diff and log it again.</p><a class="nb" href="../labs/D1_4_versioned_prompts.ipynb">D1_4_versioned_prompts.ipynb</a></div><ul class="checklist"><li>Four templates as files with a version <span class="min">6 min</span></li><li>Run version 1 on 20 inputs and log it <span class="min">7 min</span></li><li>Read the failures <span class="min">7 min</span></li><li>Version 2 and its diff <span class="min">9 min</span></li><li>Rerun and compare the two log lines <span class="min">6 min</span></li><li class="stretch">✱ Stretch: Record each template's hash in the log line</li></ul></div>
+  <aside class="notes"><p>Graded lab: the run log with two lines is the evidence for LO2. Common slips: putting {input} into the system part, changing the checks to make version 1 pass, and forgetting that the summarise inputs carry a contact line on purpose. Stand-in pass rates are scripted; with a key, rates differ by model.</p></aside>
+</section>
+
+<!-- ======================= CLOSE ======================= -->
+<section class="slide" id="wrap-up" data-label="Wrap-up" data-n="43" data-session="4">
+  <div class="kicker">Day 1 · three things to keep</div>
+  <h2>Name aliases, read stop signals, keep prompts as versioned files</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Aliases</h4><p class="small mb0">Code names an alias; a file maps it to a model. Swapping is an edit, not a rewrite.</p></div>
+    <div class="card c-cyan"><h4>Signals</h4><p class="small mb0">Read why a reply stopped and which errors may pass later. Retry those only.</p></div>
+    <div class="card c-coral"><h4>Prompts as code</h4><p class="small mb0">A file, a version, fixed inputs, a log line per run.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each table for one thing they would change in a system they already run. Keep the classification registers from Lab 1.1 at hand: Day 2 refers back to them.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-n="44" data-session="4">
+  <div class="kicker">Before Day 2</div>
+  <h2>Tomorrow: untrusted text, validated outputs and tools that write</h2>
+  <ul class="bullets">
+    <li>Guided study (60 minutes): read handbook sections PH-09 to PH-11 and PH-15, and finish any Day 1 lab</li>
+    <li>Bring your run log from Lab 1.4</li>
+    <li>Think of one message a citizen could send that would trick an assistant into doing something</li>
+  </ul>
+  <aside class="notes"><p>The last bullet seeds Day 2, Session 1. Remind participants that quick mode (DESK_QUICK=1) keeps them inside the free daily quota.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:19:22Z","version":"2027.1.0","commit":"c8c2624"},"course":{"id":"dev-llm-201","code":"DEV-LLM-201","title":"Building Applications on Language Models","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-llm-201/","repo":"SDAIAAcademy/dev-llm-201","home":"../index.html"},"deck":{"id":"day1","kind":"day","day":1,"label":"Day 1","title":"Calling models without lock-in","prev":null,"next":"day2.html","md":"day1.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Three API shapes and gateways","slide":"s1","outcomes":["Classify the case data and name the endpoint each file may reach","Make a raw model call without an SDK","Read the chat-message, item-list and Open Responses shapes field by field"],"minutes":60,"lab":{"id":"1.1","title":"One gateway, three models","minutes":35,"href":"../labs/D1_1_one_gateway.ipynb"}},{"n":2,"label":"Session 2","title":"Sampling, reasoning effort and token limits","slide":"s2","outcomes":["Predict how temperature changes repeated answers","Detect a reply cut by the token limit","Price a setting in tokens before choosing it"],"minutes":60,"lab":{"id":"1.2","title":"Settings that change the answer","minutes":30,"href":"../labs/D1_2_settings.ipynb"}},{"n":3,"label":"Session 3","title":"Streaming, retries and rate limits","slide":"s3","outcomes":["Measure time to first token on a streamed reply","Retry with backoff and honour Retry-After","Stay under a provider's rate limit with a client-side limiter"],"minutes":60,"lab":{"id":"1.3","title":"Streaming, retries and rate limits","minutes":35,"href":"../labs/D1_3_resilient_client.ipynb"}},{"n":4,"label":"Session 4","title":"Templates, versions and diffs","slide":"s4","outcomes":["Keep a prompt as a versioned template file","Log a pass rate for each version on fixed test inputs","Change one version and read the diff against the log"],"minutes":60,"lab":{"id":"1.4","title":"Raise a versioned prompt's pass rate","minutes":35,"href":"../labs/D1_4_versioned_prompts.ipynb"}}],"slides":[{"id":"title","n":1,"title":"Calling models without lock-in","kind":"title","session":0,"hash":"3a5ed075","md":"#### [day1#title] Calling models without lock-in\n\n*SDAIA Academy · Building Applications on Language Models*\n\nDay 1: Three API shapes, one gateway, the settings that change an answer, and a client that survives the network\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · DEV-LLM-201","notes":"Welcome the room. Ask two questions by show of hands: who has called a model from code, and who has had a model's reply break a program that read it. This is a 200-level course: participants already write and test Python that calls an HTTP API, and FND-AIC-102 covered tokens, context windows and sampling. Day 1 moves quickly through calls and settings and spends its time on the habits that keep an application provider-neutral.","minutes":null,"lo":[]},{"id":"four-days-one-assistant","n":2,"title":"Four days build one help-desk assistant; the fifth defends it","kind":"content","session":0,"hash":"0e318754","md":"#### [day1#four-days-one-assistant] Four days build one help-desk assistant; the fifth defends it\n\n*The course at a glance*\n\n- **Day 1 · Calls.** Three API shapes, one gateway, settings, a client that survives the network, prompts as versioned files.\n- **Day 2 · Data and tools.** Untrusted text, validated outputs, typed tools, confirmation before a write.\n- **Day 3 · Grounding.** Workflows first, prompt or retrieval, two kinds of search, citations and refusals.\n- **Day 4 · Measuring.** Error analysis, a small evaluation set, code checks and a grader, a model choice.\n\n> **Capstone day.** A grounded bilingual help-desk assistant in a public repository, whose README reports a 30-case evaluation from two runs and a model choice, defended in ten minutes.","notes":"One sentence per day, no teaching yet. Say that each day adds one capstone criterion: grounded answers, structured outputs and tools, prompts as code, a measured model choice, and a reproducible, responsible repository.","minutes":null,"lo":[]},{"id":"ai-policy","n":3,"title":"AI off for the first raw call and the supervised check, a tutor in the labs, anything in the capstone","kind":"content","session":0,"hash":"b0ebe552","md":"#### [day1#ai-policy] AI off for the first raw call and the supervised check, a tutor in the labs, anything in the capstone\n\n*How this course uses AI*\n\n- **AI off.** The first raw API call in Lab 1.1, and the supervised check on the capstone day.\n- **AI tutor.** In the labs an assistant may explain an error or an idea. It does not write your solution.\n- **AI full.** In the capstone any tool is allowed, because you defend every line live.\n\n> **Data first.** Before any file reaches a model, you check its classification. Lab 1.1 starts there.","notes":"Say the policy out loud and say why: the supervised check asks participants to read a raw response and write a request body without help, so the first raw call is theirs. The policy comes from the catalog entry, not from the trainer.","minutes":null,"lo":[]},{"id":"al-qatad-help-desk","n":4,"title":"Al-Qatad's permits help desk and its assistant, Rafeef","kind":"content","session":0,"hash":"d11f429a","md":"#### [day1#al-qatad-help-desk] Al-Qatad's permits help desk and its assistant, Rafeef\n\n*One case study all week*\n\nA fictional city municipality issues four public space permits: food truck, street filming, temporary tent and community event. You build **Rafeef** (رفيف), the desk's bilingual assistant.\n\n- **Policy handbook.** 18 sections, each in English and Arabic: permits, fees, inspections, appeals, personal data.\n- **Case database.** 160 cases, their status and missing documents, and the inspection slots of the coming weeks.\n- **Citizens' requests.** Messages in Arabic and English that ask for a status, a fee, a booking or a complaint.","notes":"Name the roles. The head of the help desk decides what Rafeef may do. The senior permits officer owns the handbook and approves inspection bookings that need an officer. The data protection officer owns the classification register. The platform engineer runs the case database and the gateway. The participant plays the AI engineer. Everything is synthetic and committed in labs/data/; the labs' \"today\" is 1 February 2027. Problems are planted in the data; do not reveal them. The trainer pack lists each one.","minutes":null,"lo":[]},{"id":"setup-check","n":5,"title":"Get a free key, then run the setup check","kind":"content","session":0,"hash":"651a28b9","md":"#### [day1#setup-check] Get a free key, then run the setup check\n\n*Lab environment*\n\n1. Create a free key at **openrouter.ai**. Put it in `labs/.env`, or in Colab's Secrets as `OPENROUTER_API_KEY`.\n2. Run `00_setup_check.ipynb`. It prints which model answered.\n3. No key, or a refused key? The labs run on a **scripted stand-in**: same code, rule-based answers, no model.\n\n```bash\n# file: terminal (local option)\ngit clone https://github.com/SDAIAAcademy/dev-llm-201\ncd dev-llm-201/labs\ncp .env.example .env    # paste your key\nuv sync\nuv run jupyter lab\n```","notes":"Everyone runs the setup check now. Common failures: a key pasted with quotes (401: the gateway says so and names DESK_PROVIDER=standin as the way out), a busy free model (429: the gateway retries and falls back), a proxy that blocks the provider (use Colab). The stand-in is not a model: when a participant reports a number from it, say \"stand-in\" out loud. On Windows with a deep folder, set UV_PROJECT_ENVIRONMENT to a short path before uv sync.","minutes":null,"lo":[]},{"id":"agenda","n":6,"title":"Calling models without lock-in","kind":"content","session":0,"hash":"799f089b","md":"#### [day1#agenda] Calling models without lock-in\n\n*Today*\n\n- **Session 1 · Three API shapes and gateways**: One request, three response shapes, and an alias that hides the provider\n- **Session 2 · Sampling, reasoning effort and token limits**: The request settings that change what comes back and what it costs\n- **Session 3 · Streaming, retries and rate limits**: A client that streams, retries what is worth retrying and stays under the limit\n- **Session 4 · Templates, versions and diffs**: Prompts kept as versioned files, run against fixed inputs and compared by pass rate","notes":"","minutes":null,"lo":[]},{"id":"s1","n":7,"title":"Three API shapes and gateways","kind":"section","session":1,"hash":"8f8392c5","md":"#### [day1#s1] Three API shapes and gateways\n\n*Session 1*\n\n- Classify the case data and name the endpoint each file may reach\n- Make a raw model call without an SDK\n- Read the chat-message, item-list and Open Responses shapes field by field","notes":"","minutes":null,"lo":["LO1"]},{"id":"call-is-a-request","n":8,"title":"A model call is one HTTPS request with a JSON body","kind":"content","session":1,"hash":"1660ec34","md":"#### [day1#call-is-a-request] A model call is one HTTPS request with a JSON body\n\n*What a model call is*\n\n```python\n# file: python\nbody = {\"model\": model, \"temperature\": 0,\n        \"messages\": [\n          {\"role\": \"system\", \"content\": rules},\n          {\"role\": \"user\", \"content\": question}]}\nr = client.post(\"/chat/completions\", json=body)\nr.raise_for_status()\nreply = r.json()\n```\n\n- **Everything is in the body.** The model id, the messages, the settings. The model keeps no memory between calls: your code sends the history.\n- **An SDK is a wrapper.** Every client library builds this request. When it fails, the status code and the body are what you read.","notes":"Write this by hand in Lab 1.1, without AI. Point at the three things a participant must be able to read without help: the URL path, the body, and the status code. Ask: what changes in this code when the desk moves to another provider? Hold the answer for the gateway slide.","minutes":null,"lo":["LO1"]},{"id":"chat-message-shape","n":9,"title":"Chat Completions returns a list of choices, each with one message","kind":"content","session":1,"hash":"8437e355","md":"#### [day1#chat-message-shape] Chat Completions returns a list of choices, each with one message\n\n*Shape 1 · chat-message*\n\n```json\n// file: response (abridged)\n{\"choices\": [{\"index\": 0,\n   \"finish_reason\": \"stop\",\n   \"message\": {\"role\": \"assistant\",\n               \"content\": \"…\",\n               \"tool_calls\": null}}],\n \"usage\": {\"prompt_tokens\": 120,\n           \"completion_tokens\": 30}}\n```\n\n- The text is in `choices[0].message.content`\n- Why it stopped: `finish_reason` (`stop`, `length`, `tool_calls`)\n- A tool call's arguments arrive as a **JSON string** inside the JSON\n- Nearly every provider and gateway accepts this shape","notes":"This is the common denominator: free routes, local servers and gateways all speak it. Stress the stop signal: a reply cut by the token limit looks like a normal one until you read finish_reason. The numbers in the snippet are illustrative.","minutes":null,"lo":["LO1"]},{"id":"item-list-shape","n":10,"title":"The Responses API returns a list of typed items","kind":"content","session":1,"hash":"656eb88a","md":"#### [day1#item-list-shape] The Responses API returns a list of typed items\n\n*Shape 2 · item-list*\n\n```json\n// file: response (abridged)\n{\"status\": \"completed\",\n \"output\": [\n   {\"type\": \"reasoning\", \"summary\": []},\n   {\"type\": \"message\", \"role\": \"assistant\",\n    \"content\": [{\"type\": \"output_text\",\n                 \"text\": \"…\"}]}],\n \"usage\": {\"input_tokens\": 64,\n           \"output_tokens\": 77}}\n```\n\n- One reply can hold several items: reasoning, a message, a function call\n- The text is **not** always the first item: find the message\n- The stop signal is the response's `status`\n- Token fields are named `input_tokens` and `output_tokens`","notes":"Why items: a modern reply mixes hidden reasoning, text and tool calls, and each needs different handling. The classic bug is reading output[0] as the text. On a gateway, send store false and keep the history yourself: most servers do not keep Responses state for you.","minutes":null,"lo":["LO1"]},{"id":"open-responses-shape","n":11,"title":"Open Responses is an open specification of the item shape","kind":"content","session":1,"hash":"77a527bb","md":"#### [day1#open-responses-shape] Open Responses is an open specification of the item shape\n\n*Shape 3 · provider-neutral*\n\n| What the specification fixes | Why it matters |\n| --- | --- |\n| Every item has `id`, `type` and `status` | A client handles items the same way, whoever served them |\n| Common item types: `message`, `function_call`, `reasoning` | Tool calls and text look the same on every provider |\n| A provider's own item type carries its prefix and a colon, such as `acme:search_result` | A client can skip what it does not know |\n| Streaming as named events (`response.completed`) | One stream parser for many providers |","notes":"Open Responses is built on the Responses API and published as a vendor-neutral specification with its own compliance tests. In Lab 1.1 pair C, the item examplegw:route_info is a made-up vendor item: participants should notice they can ignore it safely. Do not claim which providers implement it; the specification page lists none. Sources: openresponses.org/specification.","minutes":null,"lo":["LO1"]},{"id":"gateway-aliases","n":12,"title":"The application names an alias; one file maps it to a model","kind":"content","session":1,"hash":"9215d77d","md":"#### [day1#gateway-aliases] The application names an alias; one file maps it to a model\n\n*Without lock-in*\n\n```toml\n# file: gateway.toml (excerpt)\ndefault = \"gemma-31b\"\n\n[aliases.gemma-31b]\nprovider = \"openrouter\"\nmodel = \"google/gemma-4-31b-it:free\"\nfallbacks = [\"gemma-26b-a4b\"]\n```\n\n- **Code says what, the file says who.** `G.chat(messages, alias=\"gemma-31b\")` never mentions a provider. Swapping a model is a one-line edit.\n- **Gateways do this at scale.** A provider-neutral gateway (LiteLLM, agentgateway) adds keys, budgets and logs in one place.","notes":"The course's gateway.py is deliberately small so participants can read all of it in ten minutes. Tool names are examples, not endorsements. Answer the earlier question: with an alias, a provider change touches the alias file, not the application.","minutes":null,"lo":["LO1"]},{"id":"classify-before-sending","n":13,"title":"A file's classification decides which model may receive it","kind":"content","session":1,"hash":"d2adbfe0","md":"#### [day1#classify-before-sending] A file's classification decides which model may receive it\n\n*Before data leaves*\n\n- The Data Classification Policy has four levels: **Top Secret, Secret, Restricted, Public**\n- SDAIA's generative AI guidelines for government: employees do not enter data classified Restricted or higher into generative AI tools, and limit them to Public data\n- Personal data also falls under the Personal Data Protection Law\n\n- **The register comes first.** For every file: its level, and the endpoint allowed to receive it. Writing it takes minutes; a leak cannot be called back.","notes":"The guideline passage is section 3.5, Privacy and Security, of the Generative AI Guidelines for Government (May 2025), read in the official Arabic: «عدم إدخال أي بيانات تصنف على مستوى مقيد فأعلى» and «قصر استخدام أدوات الذكاء الاصطناعي التوليدي على البيانات المصنفة على أنها بيانات عامة». Say which text is in force: the guideline as published in May 2025, version 1. Sources: the guideline and the Data Classification Policy, both in course.json.","minutes":null,"lo":["LO1"]},{"id":"three-endpoints","n":14,"title":"Three endpoints, and what each may receive","kind":"content","session":1,"hash":"a4da7574","md":"#### [day1#three-endpoints] Three endpoints, and what each may receive\n\n*Al-Qatad's own rule*\n\n| Endpoint | What it is | May receive |\n| --- | --- | --- |\n| **hosted-free** | A shared free route on a hosted provider | Public only |\n| **entity-hosted** | An open-weight model the municipality runs on its own servers | Public; Restricted under the municipality's own approval |\n| **none** | No model at all | What no answer ever needs |\n\n> **A parallel example.** The municipality's Markets and Kiosks Desk keeps kiosk owners' bank details: they go to **none**, because no answer about a kiosk licence needs them.","notes":"This table is the case organisation's own rule; it is not a national text, and it goes beyond one. The guideline makes no exception for a model the entity runs itself: it limits generative AI tools to Public data. The entity-hosted route for Restricted data is the case's assumption that the municipality's data management office approved its own hosted model after a risk assessment; say so, and say that a real entity confirms such an approval with its own data management office first. In the course every file is a synthetic training copy, so the labs may use the free route; the register records what the production file would be. Do not give the lab's answers here: the kiosk desk example is parallel, not the permits desk.","minutes":null,"lo":["LO1"]},{"id":"check-shapes","n":15,"title":"What does the client do with an item it does not know?","kind":"quiz","session":1,"hash":"305c03c1","md":"#### [day1#check-shapes] What does the client do with an item it does not know?\n\n*Checkpoint*\n\n**Question:** A provider-neutral reply holds a `message` item and an item of type `acme:audit_note` that your client has never seen. What should the client do?\n\n- A. Handle the message item and skip the unknown vendor item\n- B. Reject the whole reply as malformed and retry it\n- C. Show the audit note to the applicant with the answer\n- D. Switch to the chat-message shape and send it again","notes":"Answer: A. If many pick B, return to the Open Responses slide: the prefix and colon mark a vendor extension, not an error.","minutes":null,"lo":[]},{"id":"lab-1-1","n":16,"title":"One gateway, three models","kind":"lab","session":1,"hash":"f49d05e3","md":"#### [day1#lab-1-1] One gateway, three models\n\nLab 1.1 · 35 min\n\nClassify the desk's files and record which endpoint may receive each, make the first call by hand without AI help, annotate three raw request and response pairs, then swap models behind one gateway by editing its file only.\n\n[D1_1_one_gateway.ipynb](https://sdaiaacademy.github.io/dev-llm-201/labs/D1_1_one_gateway.ipynb)\n\n- [ ] Classify six files and record the endpoint each may reach (6 min)\n- [ ] The first raw call by hand, AI off (7 min)\n- [ ] Annotate three raw pairs field by field (8 min)\n- [ ] Three aliases in the gateway file, one calling function (7 min)\n- [ ] Swap the model by editing the file only (7 min)\n- [ ] ✱ Stretch: Give the default alias a fallback order for a busy free model","notes":"Graded lab: the three pairs annotated field by field and checked against the reference are the evidence for LO1. Step 2 is AI off: walk the room and make sure nobody pastes the call from an assistant. Typical problems: a 401 from a refused key (set DESK_PROVIDER=standin and continue), posting to the wrong path (/v1 is already in the base URL), forgetting raise_for_status. In step 3 most miss that B's text is in the second item and that C has no text at all, only a function call. Early finishers: the stretch adds a fallback order. Lab 1.1 is a graded lab: the register and the annotation are its evidence.","minutes":null,"lo":[]},{"id":"s2","n":17,"title":"Sampling, reasoning effort and token limits","kind":"section","session":2,"hash":"584e349a","md":"#### [day1#s2] Sampling, reasoning effort and token limits\n\n*Session 2*\n\n- Predict how temperature changes repeated answers\n- Detect a reply cut by the token limit\n- Price a setting in tokens before choosing it","notes":"","minutes":null,"lo":["LO1","LO5"]},{"id":"recap-tokens","n":18,"title":"A model picks one token at a time; settings shape the pick","kind":"content","session":2,"hash":"1b48532a","md":"#### [day1#recap-tokens] A model picks one token at a time; settings shape the pick\n\n*Recap from FND-AIC-102*\n\n1. **1 · Predict** a probability for every next token\n2. **2 · Sample** one token, shaped by the settings\n3. **3 · Append** and repeat\n4. **4 · Stop** at an end token or the limit\n\nTokens are also the unit of price and of the context window. Arabic text usually takes more tokens than the same English text.","notes":"One slide only: FND-AIC-102 teaches this in depth. If several participants have not taken it, point them to it and keep moving. The rest of the session is about the request fields that act on steps 2 and 4.","minutes":null,"lo":["LO1"]},{"id":"temperature","n":19,"title":"Temperature trades repeatability for variety","kind":"content","session":2,"hash":"834ce561","md":"#### [day1#temperature] Temperature trades repeatability for variety\n\n*Sampling settings*\n\n- **0**: the most likely token almost every time; repeated calls barely differ\n- **Higher**: less likely tokens get a chance; wording varies\n- `top_p` cuts the tail of unlikely tokens\n- A `seed` makes repeats more alike where the provider supports it\n\n- **Not a guarantee.** Temperature 0 narrows the choice. It does not promise the same bytes on every provider or model version, so a program still checks what it reads.","notes":"Lab 1.2 step 1 measures this: five samples at 0 and at 1, and the number of distinct replies. With the stand-in the numbers are scripted; with a real model, expect a few distinct replies at 1 and occasionally more than one at 0.","minutes":null,"lo":["LO1"]},{"id":"token-limit-cuts","n":20,"title":"A reply cut by the token limit looks normal until you read the stop signal","kind":"content","session":2,"hash":"8316e288","md":"#### [day1#token-limit-cuts] A reply cut by the token limit looks normal until you read the stop signal\n\n*The limit you set*\n\n**Kiosk owner:** What do I need to renew my kiosk licence?\n\n**max_tokens = 12 (weak example):** To renew your kiosk licence, upload the trade certificate and\n\n- **Read the stop signal.** `finish_reason == \"length\"` or `status == \"incomplete\"`: the reply was cut.\n- **Never pass it on.** A cut JSON object does not parse; a cut sentence misleads. Raise the limit or ask for less.","notes":"The example is the Markets and Kiosks Desk, written for the slide. In Lab 1.2 step 2 participants write is_cut() for Rafeef's replies. Ask: where in your own code would a cut reply go unnoticed?","minutes":null,"lo":["LO1"]},{"id":"reasoning-effort","n":21,"title":"Reasoning effort buys thinking with output tokens you pay for","kind":"content","session":2,"hash":"283c51c2","md":"#### [day1#reasoning-effort] Reasoning effort buys thinking with output tokens you pay for\n\n*Hidden tokens*\n\n- **Low.** Short hidden reasoning. Enough for lookups and extraction.\n- **Medium.** More reasoning, more latency. For multi-step questions.\n- **High.** The most tokens and the slowest reply. Rarely needed at a help desk.\n\n> **Check the route.** Some models ignore `reasoning_effort`, some refuse it. Read the model's page before relying on it, and read the reasoning tokens in the usage field.","notes":"Reasoning tokens appear in usage, under completion_tokens_details or output_tokens_details, and are billed as output. Lab 1.2 step 3 tabulates output tokens and latency per effort.","minutes":null,"lo":["LO1","LO5"]},{"id":"settings-per-task","n":22,"title":"Each kind of task gets its own settings, written down","kind":"content","session":2,"hash":"b322f579","md":"#### [day1#settings-per-task] Each kind of task gets its own settings, written down\n\n*A parallel example*\n\n| Kiosk desk task | Temperature | Max tokens | Effort | Because |\n| --- | --- | --- | --- | --- |\n| Read the licence number from a message | 0 | 40 | none | A program reads it |\n| Write a renewal reminder an officer edits | 0.7 | 200 | none | Wording may vary |\n| Explain a market rule from its text | 0 | 250 | low | Facts must match the source |\n\nThe table lives next to the prompts, so a reviewer sees why each call is set the way it is.","notes":"This is the kiosk desk, not Rafeef: participants write Rafeef's own table in Lab 1.2 step 4. Ask the room for one task where a high temperature would be harmful.","minutes":null,"lo":["LO1"]},{"id":"price-a-setting","n":23,"title":"Cost per request is tokens in and out times their prices","kind":"content","session":2,"hash":"d8140192","md":"#### [day1#price-a-setting] Cost per request is tokens in and out times their prices\n\n*Price before you choose*\n\n```python\n# file: python\nusd = (reply.input_tokens * price_in\n       + reply.output_tokens * price_out) / 1e6\n```\n\n| Paid route, per million tokens | In | Out |\n| --- | --- | --- |\n| Gemma 4 31B | 0.20 | 0.40 |\n| Gemma 4 26B A4B | 0.0765 | 0.255 |\n| Nemotron 3 Ultra | 0.50 | 2.20 |\n\nUS dollars, read from OpenRouter's models list on 2026-11-24. The free routes of the same models cost nothing and are rate-limited.","notes":"Prices change: the price sheet in labs/data has its reading date, and the trainer reads the list again the week before the cohort. Output is usually dearer than input, which is why reasoning effort matters. Sources: openrouter.ai/api/v1/models.","minutes":null,"lo":["LO5"]},{"id":"check-settings","n":24,"title":"Which setting fits field extraction?","kind":"quiz","session":2,"hash":"3fe87001","md":"#### [day1#check-settings] Which setting fits field extraction?\n\n*Checkpoint*\n\n**Question:** The kiosk desk will read a licence number and an expiry date out of each owner's message, and a program will store them. Which setting do you choose?\n\n- A. Temperature 1.0 so the model explores phrasings\n- B. Temperature 0.7 with max_tokens 5 to keep it brief\n- C. Temperature 0, a limit with room for the whole object, a check on the stop signal\n- D. High reasoning effort, since dates are hard","notes":"Answer: C. If the room splits towards D, ask what the extra tokens buy for a date that is written in the message.","minutes":null,"lo":[]},{"id":"lab-1-2","n":25,"title":"Settings that change the answer","kind":"lab","session":2,"hash":"e3cb506b","md":"#### [day1#lab-1-2] Settings that change the answer\n\nLab 1.2 · 30 min\n\nSend the same desk question under different settings, count distinct answers, catch a reply cut by the token limit, read what reasoning effort adds in tokens, and write a settings table for four kinds of task.\n\n[D1_2_settings.ipynb](https://sdaiaacademy.github.io/dev-llm-201/labs/D1_2_settings.ipynb)\n\n- [ ] Five samples at two temperatures (7 min)\n- [ ] A reply cut by the token limit (6 min)\n- [ ] Reasoning effort and what it costs (7 min)\n- [ ] A settings table for four kinds of task (6 min)\n- [ ] Tokens and cost per setting (4 min)\n- [ ] ✱ Stretch: Fix a seed and see what it does and does not promise","notes":"Watch for participants passing the same seed to all five samples (then temperature 1 looks like 0). Some free routes reject reasoning_effort: the gateway returns the error; tell them to note it in the table. Stand-in numbers are scripted: say so when someone reads them out.","minutes":null,"lo":[]},{"id":"s3","n":26,"title":"Streaming, retries and rate limits","kind":"section","session":3,"hash":"a2cf4ca3","md":"#### [day1#s3] Streaming, retries and rate limits\n\n*Session 3*\n\n- Measure time to first token on a streamed reply\n- Retry with backoff and honour Retry-After\n- Stay under a provider's rate limit with a client-side limiter","notes":"","minutes":null,"lo":["LO1","LO5"]},{"id":"time-to-first-token","n":27,"title":"Streaming shows the first words while the rest is still being written","kind":"content","session":3,"hash":"e6ef1f46","md":"#### [day1#time-to-first-token] Streaming shows the first words while the rest is still being written\n\n*What the user feels*\n\n```python\n# file: python\nt0 = time.perf_counter()\nfor piece in G.stream(messages):\n    if first is None:\n        first = time.perf_counter() - t0\n    show(piece)\n```\n\n- **Time to first token** is what a person feels as speed\n- Total time still matters for cost and for a program waiting on the whole reply\n- Leaving the loop early closes the stream\n- Never parse JSON before the stream has ended","notes":"In live mode G.stream reads server-sent events (lines starting with \"data: \"). The stand-in fakes the pieces with short sleeps, so its timings are scripted. Ask: which of Rafeef's tasks should stream, and which should not? Extraction should not: a program waits for the whole object anyway.","minutes":null,"lo":["LO1"]},{"id":"retry-or-not","n":28,"title":"Retry what may pass later; fix what will fail again","kind":"content","session":3,"hash":"45a41c4d","md":"#### [day1#retry-or-not] Retry what may pass later; fix what will fail again\n\n*Errors are not all alike*\n\n| Status | Meaning | Retry? |\n| --- | --- | --- |\n| 429 | Rate limited | Yes, after `Retry-After` |\n| 500, 502, 503, 504, a timeout | The server or the network failed | Yes, with backoff |\n| 400, 422 | The request is wrong | No: fix the body |\n| 401, 403 | The key is wrong or not allowed | No: fix the key |\n| 404 | No such model or path | No: fix the alias file |","notes":"Retrying a 400 burns the daily quota and hides the bug. A 404 on a model is common with free routes, which come and go: the fix is in gateway.toml, which is exactly why aliases exist.","minutes":null,"lo":["LO1"]},{"id":"backoff-jitter","n":29,"title":"Wait longer after each failure, add jitter, and obey Retry-After","kind":"content","session":3,"hash":"1b25b932","md":"#### [day1#backoff-jitter] Wait longer after each failure, add jitter, and obey Retry-After\n\n*How long to wait*\n\n1. **Attempt 1** fails: wait 0.1 s + jitter\n2. **Attempt 2** fails: wait 0.2 s + jitter\n3. **Attempt 3** 429 with Retry-After: wait what the server says\n4. **Give up** after the last retry: raise\n\n> **Why jitter.** When a hundred clients fail together and retry on the same schedule, they fail together again. A random part spreads them out.","notes":"The base delay is small in the lab so the scripted server runs quickly; in production start nearer one second. Lab 1.3 step 3 writes post_with_retry against a test server that fails in a fixed order: 429, then 503, then success.","minutes":null,"lo":["LO1"]},{"id":"free-route-limits","n":30,"title":"Free models allow 20 requests a minute and 50 a day","kind":"content","session":3,"hash":"ad69ef09","md":"#### [day1#free-route-limits] Free models allow 20 requests a minute and 50 a day\n\n*The free route's limits*\n\n- **20** requests a minute\n- **50** requests a day, under 10 credits bought\n- **1,000** requests a day once 10 credits were bought\n\nPlan the labs around them: quick mode, the response cache, and a limiter in the client.","notes":"From OpenRouter's limits page, read on 2026-11-24. The full runs of Labs 2.2 (50 requests) and 4.4 (three models) need more than 50 requests a day: quick mode (DESK_QUICK=1) and the cache keep a participant inside the free tier. Buying credits is the organisation's decision, not the trainer's. Sources: openrouter.ai/docs/api/reference/limits.","minutes":null,"lo":["LO1","LO5"]},{"id":"client-limiter","n":31,"title":"A limiter in the client keeps the last minute under the quota","kind":"content","session":3,"hash":"9a98b3a1","md":"#### [day1#client-limiter] A limiter in the client keeps the last minute under the quota\n\n*Wait before you are refused*\n\n```python\n# file: the idea\nsent = [t for t in sent if now - t \u003c 60]\nif len(sent) >= 20:\n    sleep(60 - (now - sent[0]))\nsent.append(now)\n```\n\n- **Test it with a fake clock.** Pass the clock and the sleep in, and a simulated minute takes no time at all.\n- **One limiter per quota.** Two notebooks on one key share one quota: the provider counts the key, not the notebook.","notes":"Lab 1.3 step 4. The fake clock is the point: rate-limit code that can only be tested by waiting a minute does not get tested.","minutes":null,"lo":["LO1"]},{"id":"fallback-order","n":32,"title":"After its retries, try the next alias in a fixed order","kind":"content","session":3,"hash":"a6161eec","md":"#### [day1#fallback-order] After its retries, try the next alias in a fixed order\n\n*When one model stays down*\n\n- The fallback list lives in the alias file, not in code\n- Log which alias answered: a quality drop may be a silent fallback\n- A fallback model must pass the same evaluation as the first\n\n- **What goes wrong.** A fallback to a model nobody measured: the desk keeps answering, but worse, and nobody knows why.","notes":"Day 4 measures three candidates; whatever is in the fallback list should be among them. Ask: what would the head of the help desk want to see in the log when the desk ran on its fallback for a day?","minutes":null,"lo":["LO1"]},{"id":"check-retries","n":33,"title":"What should the client do with this error?","kind":"quiz","session":3,"hash":"bbef7bcf","md":"#### [day1#check-retries] What should the client do with this error?\n\n*Checkpoint*\n\n**Question:** A call to the free route answers 429 with the header `Retry-After: 4`. The client has retries left. What does it do?\n\n- A. Raise at once and show the applicant an error\n- B. Wait four seconds, then send the same request again\n- C. Retry immediately, three times in a row\n- D. Shorten the prompt and send it again at once","notes":"Answer: B. If anyone picks D, return to the error table: a 429 says nothing about the body.","minutes":null,"lo":[]},{"id":"lab-1-3","n":34,"title":"Streaming, retries and rate limits","kind":"lab","session":3,"hash":"32bab241","md":"#### [day1#lab-1-3] Streaming, retries and rate limits\n\nLab 1.3 · 35 min\n\nStream a reply and time its first token, sort ten provider errors into retry or not, write a retry with backoff, jitter and Retry-After against a flaky test server, add a limiter of 20 requests a minute and a fallback model.\n\n[D1_3_resilient_client.ipynb](https://sdaiaacademy.github.io/dev-llm-201/labs/D1_3_resilient_client.ipynb)\n\n- [ ] Stream a reply and time the first token (7 min)\n- [ ] Sort ten errors: retry or not (6 min)\n- [ ] Retry with backoff, jitter and Retry-After (9 min)\n- [ ] A client-side limit of 20 requests a minute (7 min)\n- [ ] Fall back after the retries run out (6 min)\n- [ ] ✱ Stretch: Stop a stream when the user leaves","notes":"The test server is local and scripted, so this lab uses no quota. Common slips: sleeping before the first attempt, retrying a 400, and a limiter that never forgets old timestamps. Early finishers: the stretch closes a stream early.","minutes":null,"lo":[]},{"id":"s4","n":35,"title":"Templates, versions and diffs","kind":"section","session":4,"hash":"4f42d953","md":"#### [day1#s4] Templates, versions and diffs\n\n*Session 4*\n\n- Keep a prompt as a versioned template file\n- Log a pass rate for each version on fixed test inputs\n- Change one version and read the diff against the log","notes":"","minutes":null,"lo":["LO2"]},{"id":"prompt-is-code","n":36,"title":"A prompt is code: a file, a version, a review","kind":"content","session":4,"hash":"c41e847c","md":"#### [day1#prompt-is-code] A prompt is code: a file, a version, a review\n\n*Where prompts live*\n\n- **A file.** One template per task in `prompts/`, next to the code that uses it.\n- **A version.** The header says which version; the run log records it with every result.\n- **A review.** A change arrives as a diff with two log lines: before and after.\n\n> **What goes wrong.** A prompt edited in a notebook cell or a dashboard, with no version: nobody can say which wording produced last week's answers.","notes":"Ask who has seen a prompt changed in production without anyone knowing. The habit this session builds is cheap: a file, a number, a log line.","minutes":null,"lo":["LO2"]},{"id":"template-anatomy","n":37,"title":"Instructions in the system part; the applicant's text only in the user part","kind":"content","session":4,"hash":"bfe48b5e","md":"#### [day1#template-anatomy] Instructions in the system part; the applicant's text only in the user part\n\n*A parallel example*\n\n```markdown\n\u003c!-- file: prompts/kiosk_reminder.md -->\n---\nname: kiosk_reminder\nversion: 3\n---\n[system]\nWrite a renewal reminder for a market kiosk.\nSay that you are an AI assistant.\n[user]\nLicence record: {input}\n```\n\n- The header holds the name and the version\n- `{input}` appears once, in the user part\n- Rules are sentences a reviewer can check","notes":"This is a Markets and Kiosks Desk template, written for the slide. Keeping the applicant's text out of the system part is the first defence against instructions hidden in data, which is Day 2, Session 1.","minutes":null,"lo":["LO2"]},{"id":"checks-before-edits","n":38,"title":"Fix the test inputs and the checks first, then edit the prompt","kind":"content","session":4,"hash":"c66d8a29","md":"#### [day1#checks-before-edits] Fix the test inputs and the checks first, then edit the prompt\n\n*Before changing a word*\n\n| Kiosk desk task | A pass means, checked by code |\n| --- | --- |\n| Read the licence number | Exactly the number, in its standard form, or NONE |\n| Classify a message | One label from the fixed list, nothing else |\n| Draft a reminder | Says it is an AI assistant, in the owner's language, under 80 words |\n\nInputs and checks stay fixed across versions, so a change in the pass rate comes from the prompt.","notes":"Code checks are cheap and exact. Day 4 adds one model grader for what code cannot see. Ask: what would happen to the comparison if someone added two easy inputs between version 1 and version 2?","minutes":null,"lo":["LO2"]},{"id":"run-log-line","n":39,"title":"Every run writes one log line: versions, model, passes","kind":"content","session":4,"hash":"c6fb9946","md":"#### [day1#run-log-line] Every run writes one log line: versions, model, passes\n\n*The evidence*\n\n```json\n// file: run_log.jsonl (kiosk desk, illustrative)\n{\"label\": \"v3\", \"versions\": {\"kiosk_reminder\": 3, \"licence_no\": 2},\n \"alias\": \"gemma-31b\", \"provider\": \"openrouter\",\n \"passes\": {\"kiosk_reminder\": 4, \"licence_no\": 5}, \"pass_rate\": 0.9}\n```\n\n- **Versions.** Which wording produced it.\n- **Alias and provider.** Which model; stand-in runs say so.\n- **Passes per task.** Where the change helped or hurt.","notes":"The numbers on this slide are illustrative, for the kiosk desk. In Lab 1.4 the participant's log has two lines, v1 and v2, for Rafeef's four tasks: that log is the evidence for LO2.","minutes":null,"lo":["LO2"]},{"id":"diff-and-noise","n":40,"title":"Read the diff, then rerun before you believe a small gain","kind":"content","session":4,"hash":"33c71706","md":"#### [day1#diff-and-noise] Read the diff, then rerun before you believe a small gain\n\n*Reading a change*\n\n```diff\n// file: diff\n [system]\n-Write a renewal reminder for a market kiosk.\n+Write a renewal reminder for a market kiosk.\n+Reply in the owner's language.\n```\n\n- **One rule per change.** Then the log says which rule helped.\n- **Noise.** On a real model one input of twenty can flip between runs. Rerun both versions before you claim it.","notes":"With the stand-in, version 2 jumps a lot because the stand-in follows exactly the rules it recognises. Tell the room that a real model moves less and noisier, which is why the log keeps the provider.","minutes":null,"lo":["LO2"]},{"id":"check-versions","n":41,"title":"Did version 2 help?","kind":"quiz","session":4,"hash":"79b79d76","md":"#### [day1#check-versions] Did version 2 help?\n\n*Checkpoint*\n\n**Question:** Version 1 passed 16 of 20 inputs. Overnight someone changed two rules and three test inputs, and version 2 passed 18. What can you conclude?\n\n- A. Version 2 is better by ten points\n- B. Version 2 is worse, since two rules changed at once\n- C. The two rules explain exactly two of the new passes\n- D. Nothing yet: rerun both versions on the same fixed inputs","notes":"Answer: D. Use it to restate the rule: inputs and checks are fixed before the prompt changes.","minutes":null,"lo":[]},{"id":"lab-1-4","n":42,"title":"Raise a versioned prompt's pass rate","kind":"lab","session":4,"hash":"ea165aaf","md":"#### [day1#lab-1-4] Raise a versioned prompt's pass rate\n\nLab 1.4 · 35 min\n\nRun four prompt templates for the desk's tasks on 20 test inputs with code checks, log the pass rate of version 1, read the failures, write version 2 with a diff and log it again.\n\n[D1_4_versioned_prompts.ipynb](https://sdaiaacademy.github.io/dev-llm-201/labs/D1_4_versioned_prompts.ipynb)\n\n- [ ] Four templates as files with a version (6 min)\n- [ ] Run version 1 on 20 inputs and log it (7 min)\n- [ ] Read the failures (7 min)\n- [ ] Version 2 and its diff (9 min)\n- [ ] Rerun and compare the two log lines (6 min)\n- [ ] ✱ Stretch: Record each template's hash in the log line","notes":"Graded lab: the run log with two lines is the evidence for LO2. Common slips: putting {input} into the system part, changing the checks to make version 1 pass, and forgetting that the summarise inputs carry a contact line on purpose. Stand-in pass rates are scripted; with a key, rates differ by model.","minutes":null,"lo":[]},{"id":"wrap-up","n":43,"title":"Name aliases, read stop signals, keep prompts as versioned files","kind":"content","session":4,"hash":"0feb7d0c","md":"#### [day1#wrap-up] Name aliases, read stop signals, keep prompts as versioned files\n\n*Day 1 · three things to keep*\n\n- **Aliases.** Code names an alias; a file maps it to a model. Swapping is an edit, not a rewrite.\n- **Signals.** Read why a reply stopped and which errors may pass later. Retry those only.\n- **Prompts as code.** A file, a version, fixed inputs, a log line per run.","notes":"Ask each table for one thing they would change in a system they already run. Keep the classification registers from Lab 1.1 at hand: Day 2 refers back to them.","minutes":null,"lo":[]},{"id":"next","n":44,"title":"Tomorrow: untrusted text, validated outputs and tools that write","kind":"content","session":4,"hash":"385ec28a","md":"#### [day1#next] Tomorrow: untrusted text, validated outputs and tools that write\n\n*Before Day 2*\n\n- Guided study (60 minutes): read handbook sections PH-09 to PH-11 and PH-15, and finish any Day 1 lab\n- Bring your run log from Lab 1.4\n- Think of one message a citizen could send that would trick an assistant into doing something","notes":"The last bullet seeds Day 2, Session 1. Remind participants that quick mode (DESK_QUICK=1) keeps them inside the free daily quota.","minutes":null,"lo":[]}],"activities":[{"id":"check-shapes-q1","slide":"check-shapes","type":"single","prompt":"A provider-neutral reply holds a message item and an item of type acme:audit_note that your client has never seen. What should the client do?","options":[{"key":"A","text":"Handle the message item and skip the unknown vendor item"},{"key":"B","text":"Reject the whole reply as malformed and retry it"},{"key":"C","text":"Show the audit note to the applicant with the answer"},{"key":"D","text":"Switch to the chat-message shape and send it again"}],"correct":[0],"explanation":"In Open Responses a provider's own item types carry its prefix, so a client can recognise them as extensions and ignore what it does not need.","misconceptions":["","Treats any unknown field as a broken reply","Assumes every item carries text meant for the applicant","Believes a vendor item means the request reached the wrong API"],"lo":["LO1"]},{"id":"check-settings-q1","slide":"check-settings","type":"single","prompt":"The kiosk desk will read a licence number and an expiry date out of each owner's message, and a program will store them. Which setting do you choose?","options":[{"key":"A","text":"Temperature 1.0 so the model explores phrasings"},{"key":"B","text":"Temperature 0.7 with max_tokens 5 to keep it brief"},{"key":"C","text":"Temperature 0, a limit with room for the whole object, a check on the stop signal"},{"key":"D","text":"High reasoning effort, since dates are hard"}],"correct":[2],"explanation":"A program reads the fields, so they should come out the same each time and whole; a cut object does not parse.","misconceptions":["Assumes variety helps a field that has exactly one right value","Believes a lower cap makes output more accurate rather than only shorter","","Assumes more hidden reasoning is always worth its tokens"],"lo":["LO1"]},{"id":"check-retries-q1","slide":"check-retries","type":"single","prompt":"A call to the free route answers 429 with the header Retry-After: 4. The client has retries left. What does it do?","options":[{"key":"A","text":"Raise at once and show the applicant an error"},{"key":"B","text":"Wait four seconds, then send the same request again"},{"key":"C","text":"Retry immediately, three times in a row"},{"key":"D","text":"Shorten the prompt and send it again at once"}],"correct":[1],"explanation":"429 is temporary, and the server says when it will accept the request again.","misconceptions":["Treats a temporary limit as a permanent failure","","Ignores the server's own instruction and earns another 429","Assumes a rate limit means the body is wrong"],"lo":["LO1"]},{"id":"check-versions-q1","slide":"check-versions","type":"single","prompt":"Version 1 passed 16 of 20 inputs. Overnight someone changed two rules and three test inputs, and version 2 passed 18. What can you conclude?","options":[{"key":"A","text":"Version 2 is better by ten points"},{"key":"B","text":"Version 2 is worse, since two rules changed at once"},{"key":"C","text":"The two rules explain exactly two of the new passes"},{"key":"D","text":"Nothing yet: rerun both versions on the same fixed inputs"}],"correct":[3],"explanation":"The inputs changed with the prompt, so the two pass rates measure different tests.","misconceptions":["Reads a higher number as proof even though the test itself changed","Assumes any change of rules must hurt","Believes a model's run-to-run noise is zero at temperature 0",""],"lo":["LO2"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day1.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

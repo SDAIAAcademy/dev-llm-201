@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 · Workflows and grounded answers · Building Applications on Language Models</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day3.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Building Applications on Language Models" data-track="ai-engineering" data-day="Day 3">
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Building Applications on Language Models</div>
+  <h1>Workflows and grounded answers</h1>
+  <p class="lead mt">Day 3: Fixed workflows first, then answers that come from the handbook, cite it and say when it is silent</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>DEV-LLM-201</span></div>
+  <aside class="notes"><p>Day 3 asks two design questions before any code: does this request need a model to decide its steps, and does the model need the whole handbook or a few sections? Then it builds search and grounded answers with citations and refusals. Start with the review question.</p></aside>
+</section>
+
+<section class="slide" id="review-day2" data-label="Checkpoint" data-n="2">
+  <div class="kicker">Review · Day 2</div>
+  <h2>A tool error the model can use</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="review-day2-q1">
+    <p class="lead">The kiosk desk's <code>renewal_status</code> tool receives <code>"MK 218"</code>. Which result gives the model the best chance to recover?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks an exception is the clearest signal, though it ends the loop instead of informing the model" data-k="A">Raise an exception so the loop stops at once</div>
+      <div class="opt" data-why="Believes a generic error is enough for the model to guess the format" data-k="B">Return <code>{"error": "invalid input"}</code></div>
+      <div class="opt" data-ok data-k="C">An error naming the format, with an example</div>
+      <div class="opt" data-why="Assumes a tool should silently repair input, which hides a mistake the model will repeat" data-k="D">Fix the number quietly and return the status</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A model can only correct what the error message tells it; a format and an example give it both.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Option D is tempting and sometimes acceptable for harmless normalisation, but the model never learns the format and the trace hides the slip. The course's tools return the error and let the model resend.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-label="Agenda" data-n="3">
+  <div class="kicker">Today</div>
+  <h2>Workflows and grounded answers</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Fixed workflows before agents</b><small>Most desk requests follow a path you can write down: write it as code first</small></div></div><div class="item"><div><b>Session 2 · Prompt versus retrieval on demand</b><small>Put the whole handbook in the prompt, or fetch the sections a question needs</small></div></div><div class="item"><div><b>Session 3 · Keyword and embedding search over a small corpus</b><small>Two ways to find the right section, scored on questions with known answers</small></div></div><div class="item"><div><b>Session 4 · Citations and saying no answer exists</b><small>An answer cites its section, and a question the handbook does not answer gets a refusal</small></div></div></div>
+</section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-label="Session 1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Fixed workflows before agents</h1>
+  <ul class="bullets outcomes"><li>Draw a request's path before giving a model the choice</li><li>Build a fixed workflow of route, extract, look up and reply</li><li>Compare it with a tool loop on correctness, calls and variance</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="workflow-or-agent" data-lo="LO4" data-label="Workflow or agent" data-n="5" data-session="1">
+  <div class="kicker">Two designs</div>
+  <h2>In a workflow your code fixes the steps; in an agent the model chooses them</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Fixed workflow</h4><p class="small mb0">Code routes the request, then runs known steps: extract, look up, reply. The model is called where judgement is needed, and nowhere else.</p></div>
+    <div class="card c-coral"><h4>Tool loop (agent)</h4><p class="small mb0">The model sees the tools and decides which to call, in what order, and when to stop. Flexible, and every decision is another call.</p></div>
+  </div>
+  <div class="callout tip small mt"><b>Start with the workflow.</b> Give the model a choice only where the path cannot be written down in advance.</div>
+  <aside class="notes"><p>This follows the common advice from model providers' engineering guides: use the simplest design that works, and add autonomy only when it pays. Ask: which of the desk's requests have a path you could draw on a whiteboard today? Most of them.</p></aside>
+</section>
+
+<section class="slide" id="draw-the-path" data-lo="LO4" data-label="Paths" data-n="6" data-session="1">
+  <div class="kicker">The kiosk desk · an example</div>
+  <h2>Draw each request's path before you give a model the choice</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Route</b>one model call: which kind of request?</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Extract</b>the licence number, by code</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Look up</b>the licence record</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Reply</b>from a template, in the owner's language</div>
+  </div>
+  <table class="t small mt">
+    <tr><th>Kiosk request</th><th>Path</th></tr>
+    <tr><td>"Is my renewal done?"</td><td>route → look up → reply</td></tr>
+    <tr><td>"What are the market's opening hours?"</td><td>route → rule book → answer</td></tr>
+    <tr><td>"I want to dispute my fine"</td><td>route → an officer</td></tr>
+  </table>
+  <aside class="notes"><p>Parallel example: the kiosk desk's paths, not Rafeef's. In Lab 3.1 participants draw Rafeef's own paths. Point out that the router is the only model call on the first path: the facts come from the database and the words from a template.</p></aside>
+</section>
+
+<section class="slide" id="measure-both" data-lo="LO4" data-label="Compare" data-n="7" data-session="1">
+  <div class="kicker">Evidence, not taste</div>
+  <h2>Compare the two designs on the same requests</h2>
+  <table class="t small">
+    <tr><th>Measure</th><th>Why it matters</th></tr>
+    <tr><td>Correctness</td><td>The right path, and the right facts in the reply</td></tr>
+    <tr><td>Model calls</td><td>Each call adds latency and, on a paid route, cost</td></tr>
+    <tr><td>Tokens</td><td>A loop resends the growing history on every call</td></tr>
+    <tr><td>Variance</td><td>How many replies change when you run the same requests again</td></tr>
+  </table>
+  <aside class="notes"><p>The loop's token count grows because every step sends the whole conversation so far, including tool results. Variance matters for testing: a design whose output changes between runs needs more runs before you can trust a score. The stand-in's choices are scripted, so its variance tells you little; with a real model, run twice.</p></aside>
+</section>
+
+<section class="slide" id="when-loop-earns" data-lo="LO4" data-label="When a loop pays" data-n="8" data-session="1">
+  <div class="kicker">When a loop earns its cost</div>
+  <h2>A loop pays when the next step depends on what the last one found</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The order of steps cannot be fixed in advance</li>
+      <li>The number of steps varies with the case</li>
+      <li>A wrong step is cheap and can be undone</li>
+    </ul>
+    <div class="card c-coral flat"><h4>And it still needs</h4><p class="small mb0">A bound on steps, tools that check their inputs, confirmation before writes, and saved traces. Day 2's rules apply inside the loop.</p></div>
+  </div>
+  <aside class="notes"><p>An example of a path that might earn a loop at the kiosk desk: an owner whose licence, stall transfer and unpaid fine interact, where the next lookup depends on the last result. Even then, the writes stay behind a confirmation.</p></aside>
+</section>
+
+<section class="slide" id="check-workflow" data-label="Checkpoint" data-n="9" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which design?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-workflow-q1">
+    <p class="lead">On 20 kiosk requests, a workflow and a tool loop are both right on every status question. The loop used three times the model calls. What do you ship for status questions?</p>
+    <div class="opts">
+      <div class="opt" data-why="Assumes flexibility is worth paying for even when the path never changes" data-k="A">The loop, since it can handle requests nobody planned for</div>
+      <div class="opt" data-ok data-k="B">The workflow: equally right, fewer calls, testable steps</div>
+      <div class="opt" data-why="Thinks equal correctness on one sample means the designs are interchangeable in cost too" data-k="C">Either: the scores are the same, so it does not matter</div>
+      <div class="opt" data-why="Believes a larger model fixes a design question" data-k="D">The loop, with a larger model to cut the number of calls</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> When the path is known, a model choosing it adds calls and variance and buys nothing.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Use option A to say where the loop can still sit: as a fallback for requests the router cannot place, behind the same bounds.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-1" data-auto="lab" data-lab="3.1" data-label="Lab 3.1" data-n="10" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.1 · 35 min</div><h2>A fixed workflow before an agent</h2><p class="lead small">Write the desk's three request paths as a fixed workflow, run 20 requests through it and through a tool loop, and compare correctness, model calls, tokens and variance before deciding which path earns a loop.</p><a class="nb" href="../labs/D3_1_workflow_first.ipynb">D3_1_workflow_first.ipynb</a></div><ul class="checklist"><li>Draw the desk's three paths <span class="min">5 min</span></li><li>Route, extract, look up, reply: as code <span class="min">10 min</span></li><li>The same 20 requests through a tool loop <span class="min">8 min</span></li><li>Compare correctness, calls, tokens and variance <span class="min">8 min</span></li><li>Decide which path earns a loop <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Add a fourth path for complaints without touching the other three</li></ul></div>
+  <aside class="notes"><p>Lab 3.1 uses the first 20 requests and a fresh copy of the case database. Common slips: letting the router's free text decide the path (map unknown labels to an officer), extracting the case number with a model when a regular expression is exact, and counting the loop's calls from the replies only. Stand-in numbers are scripted; the handbook path's answers depend on the simple reference search, which Session 3 improves.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-label="Session 2" data-n="11">
+  <div class="kicker">Session 2</div>
+  <h1>Prompt versus retrieval on demand</h1>
+  <ul class="bullets outcomes"><li>Count what the whole handbook costs in every call</li><li>Fetch only the sections a question needs</li><li>Choose between the two for a stated volume and budget</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="debrief-3-1" data-lo="LO4" data-label="Debrief" data-n="12" data-session="2">
+  <div class="kicker">After Lab 3.1</div>
+  <h2>Where each design went wrong</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>The workflow</h4><p class="small mb0">Lookups and bookings were right by construction. Its misses sat on the handbook path, where the answer depends on finding the right section.</p></div>
+    <div class="card c-coral flat"><h4>The loop</h4><p class="small mb0">Read what it did with cancellations and complaints: did it call a tool it had no reason to call?</p></div>
+  </div>
+  <aside class="notes"><p>Ask for the table from two participants, one with a key if possible, and name the provider next to each. On the stand-in the loop looked up the case for complaints and cancellations instead of handing them to an officer, and could not answer fee questions without a case number: scripted behaviour, but the kind of drift real loops show. The handbook path's misses lead straight into this session.</p></aside>
+</section>
+
+<section class="slide" id="whole-or-sections" data-lo="LO6" data-label="Two options" data-n="13" data-session="2">
+  <div class="kicker">Grounding</div>
+  <h2>Send the whole rule book, or only the sections a question needs</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>The whole book in every prompt</h4><p class="small mb0">Nothing to search, nothing to miss. Every question pays for every section, and long prompts are slower.</p></div>
+    <div class="card c-cyan"><h4>Retrieved sections</h4><p class="small mb0">Short prompts, low cost. The answer can be no better than the search: a missed section is a wrong answer.</p></div>
+  </div>
+  <aside class="notes"><p>Retrieval on demand is what people usually mean by RAG. Long context windows make the first option possible for small documents; the question is cost, latency and accuracy at the desk's volume. Rafeef's handbook has 18 sections; participants measure both in Lab 3.2.</p></aside>
+</section>
+
+<section class="slide" id="count-the-cost" data-lo="LO5" data-label="Cost" data-n="14" data-session="2">
+  <div class="kicker">The kiosk desk · illustrative</div>
+  <h2>Price both at the volume you expect, from the provider's price list</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat"><div class="big">$6.56</div><div class="lbl">a month, whole rule book (6,400 tokens)</div></div>
+    <div class="stat"><div class="big">$0.86</div><div class="lbl">a month, two sections (700 tokens)</div></div>
+    <div class="stat"><div class="big">$64.16</div><div class="lbl">a month, whole book at 400 sections</div></div>
+  </div>
+  <p class="small mt">5,000 questions a month, 80 output tokens each, at the paid price of <code>gemma-31b</code> in the course's price sheet (read 2026-11-24).</p>
+  <aside class="notes"><p>The kiosk desk's sizes and volume are illustrative inputs; the arithmetic is in labs/_tools/slide_numbers.py and the prices in labs/data/price_sheet.json, read from OpenRouter's models list on 2026-11-24. The point: at small volume the whole book can be cheap enough, and the decision turns on accuracy and growth. Do not give Rafeef's numbers: participants measure them.</p></aside>
+</section>
+
+<section class="slide" id="tokens-from-usage" data-lo="LO5" data-label="Counting tokens" data-n="15" data-session="2">
+  <div class="kicker">Counting what you pay for</div>
+  <h2>Count tokens from the response's usage, not by counting words</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="python"><code class="language-python">r = G.chat(messages, alias=<span class="hljs-string">&quot;gemma-31b&quot;</span>)
+r.input_tokens, r.output_tokens
+<span class="hljs-comment"># what the provider billed for this call</span></code></pre>
+    <ul class="bullets">
+      <li>Tokenizers split Arabic and English differently, and differ between models</li>
+      <li>The same handbook costs a different number of tokens on each model</li>
+      <li>Reasoning tokens are billed as output, though you never see them</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Words-times-a-factor estimates are fine for a first guess and wrong for a budget. The stand-in estimates tokens from characters, so its counts are scripted; with a key, compare models. Reasoning tokens came up on Day 1.</p></aside>
+</section>
+
+<section class="slide" id="stable-prefix" data-lo="LO5" data-label="Prompt order" data-n="16" data-session="2">
+  <div class="kicker">Order matters</div>
+  <h2>Put what never changes first, the question last</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Rules</b>the same for every question</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Sources</b>the same when the whole book is sent</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Question</b>different every time</div>
+  </div>
+  <p class="small mt">Some providers cache a prompt's repeated beginning and bill it at a lower rate or answer it faster. A stable prefix also makes prompts easier to compare in a diff.</p>
+  <aside class="notes"><p>Whether a cache applies, and at what discount, depends on the provider and the model; check the provider's documentation before counting on it. The course's labs do not rely on any cache discount. The stretch in Lab 3.2 measures how much of two prompts is shared from the start.</p></aside>
+</section>
+
+<section class="slide" id="check-retrieval" data-label="Checkpoint" data-n="17" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Whole book or sections?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6" data-id="check-retrieval-q1">
+    <p class="lead">With two retrieved sections the kiosk assistant answers fewer questions right than with the whole rule book. Reading the misses, the right section was not among the two in each case. What do you change first?</p>
+    <div class="opts">
+      <div class="opt" data-why="Blames the model for an answer it could not give from the sections it received" data-k="A">Use a larger model for the answers</div>
+      <div class="opt" data-why="Thinks a firmer prompt can make up for missing source text" data-k="B">Tell the model to answer more carefully</div>
+      <div class="opt" data-why="Treats the comparison as settled before fixing what caused the gap" data-k="C">Switch to the whole rule book for good</div>
+      <div class="opt" data-ok data-k="D">Improve the search, then compare again</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> An answer cannot be right when its section was not retrieved; the search sets the ceiling.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Option C is a defensible decision for a small book, but only after you know whether a better search closes the gap; Session 3 measures that.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-2" data-auto="lab" data-lab="3.2" data-label="Lab 3.2" data-n="18" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.2 · 30 min</div><h2>Whole handbook or retrieved sections</h2><p class="lead small">Count the tokens of the whole handbook, price it per question at 2,000 questions a month, answer ten questions with the whole handbook and with two retrieved sections, and write the desk's choice with its numbers.</p><a class="nb" href="../labs/D3_2_prompt_or_retrieval.ipynb">D3_2_prompt_or_retrieval.ipynb</a></div><ul class="checklist"><li>Tokens for the whole handbook in the prompt <span class="min">5 min</span></li><li>Cost per question at 2,000 questions a month <span class="min">6 min</span></li><li>Answers with the whole handbook <span class="min">7 min</span></li><li>Answers with two retrieved sections <span class="min">7 min</span></li><li>Choose for the desk and write why <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Order the sections so the stable part of the prompt comes first</li></ul></div>
+  <aside class="notes"><p>Lab 3.2 uses the 22 answerable questions and the course's simple keyword search. Common slips: pricing with the free route (zero) instead of the paid price, mixing up per-million and per-token prices, and choosing without writing the numbers down. The choice can go either way; what is graded in the capstone is that the numbers support it.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-label="Session 3" data-n="19">
+  <div class="kicker">Session 3</div>
+  <h1>Keyword and embedding search over a small corpus</h1>
+  <ul class="bullets outcomes"><li>Normalise Arabic text before keyword search</li><li>Build keyword and embedding search over the handbook</li><li>Score search on hit at 1 and recall at 3</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="debrief-3-2" data-lo="LO6" data-label="Debrief" data-n="20" data-session="3">
+  <div class="kicker">After Lab 3.2</div>
+  <h2>Which way did your numbers point?</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>Cost</h4><p class="small mb0">At the desk's volume the gap between the designs is real but small in money. Check your monthly figures against your neighbour's.</p></div>
+    <div class="card c-coral flat"><h4>Accuracy</h4><p class="small mb0">The retrieval design lost points on questions whose section the simple search missed. That is this session's work.</p></div>
+  </div>
+  <aside class="notes"><p>Ask two participants for their choice and the sentence that justifies it. Both choices are acceptable if the numbers support them. The simple search missed several fee questions: name them now, because Session 3 starts from them.</p></aside>
+</section>
+
+<section class="slide" id="two-searches" data-lo="LO6" data-label="Two searches" data-n="21" data-session="3">
+  <div class="kicker">Two ways to find a section</div>
+  <h2>Keywords match words; embeddings match meaning</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Keyword search (BM25)</h4><p class="small mb0">Ranks sections that share rare words with the question. Exact on numbers, names and codes; blind to synonyms.</p></div>
+    <div class="card c-cyan"><h4>Embedding search</h4><p class="small mb0">Turns texts into vectors and ranks by similarity. Finds paraphrases and, with a multilingual model, other languages; can miss an exact code.</p></div>
+  </div>
+  <div class="callout tip small mt"><b>Use both.</b> Their errors differ, so a fused ranking usually beats either one.</div>
+  <aside class="notes"><p>SQLite's FTS5 gives BM25 ranking with no extra service, which is enough for a corpus of this size. The embedding route in gateway.toml is a free hosted model; the stand-in replaces it with hashed character groups, which match spellings, not meanings: say so whenever stand-in numbers are compared.</p></aside>
+</section>
+
+<section class="slide" id="arabic-text" data-lo="LO6" data-label="Arabic text" data-n="22" data-session="3">
+  <div class="kicker">Arabic before search</div>
+  <h2>Fold Arabic spellings on both sides before you match</h2>
+  <table class="t small">
+    <tr><th>Variant</th><th>Example</th><th>Folded to</th></tr>
+    <tr><td>Hamza on alif</td><td><span class="ar">إلغاء · أسواق</span></td><td><span class="ar">الغاء · اسواق</span></td></tr>
+    <tr><td>Taa marbuta</td><td><span class="ar">المظلة</span></td><td><span class="ar">المظله</span></td></tr>
+    <tr><td>Alif maqsura</td><td><span class="ar">المبنى</span></td><td><span class="ar">المبني</span></td></tr>
+    <tr><td>Diacritics, tatweel</td><td><span class="ar">رُخْصَة · رخـصة</span></td><td><span class="ar">رخصه</span></td></tr>
+    <tr><td>Arabic-Indic digits</td><td><span class="ar">MK-٠٢١٨</span></td><td>MK-0218</td></tr>
+  </table>
+  <aside class="notes"><p>Folding loses a little meaning and gains many matches; for search it is the right trade. One thing folding does not fix: the definite article and attached prefixes stay part of the word, so a keyword search for one form misses the other. Light stemming or an embedding model helps there; participants meet it in the lab.</p></aside>
+</section>
+
+<section class="slide" id="fts5" data-lo="LO6" data-label="FTS5" data-n="23" data-session="3">
+  <div class="kicker">Keyword search in SQLite</div>
+  <h2>FTS5 builds the index and ranks with BM25</h2>
+  <pre class="code s" data-file="python · kiosk rule book"><code class="language-python">con.execute(<span class="hljs-string">&quot;&quot;&quot;CREATE VIRTUAL TABLE rules USING fts5(
+    sid UNINDEXED, body,
+    tokenize = &#x27;unicode61 remove_diacritics 2&#x27;)&quot;&quot;&quot;</span>)
+con.executemany(<span class="hljs-string">&quot;INSERT INTO rules VALUES (?, ?)&quot;</span>,
+                [(sid, fold(text)) <span class="hljs-keyword">for</span> sid, text <span class="hljs-keyword">in</span> RULE_BOOK])
+con.execute(<span class="hljs-string">&quot;&quot;&quot;SELECT sid FROM rules WHERE rules MATCH ?
+               ORDER BY bm25(rules) LIMIT 3&quot;&quot;&quot;</span>, (<span class="hljs-string">&#x27;&quot;awning&quot; OR &quot;shade&quot;&#x27;</span>,))</code></pre>
+  <aside class="notes"><p>The unicode61 tokenizer splits on spaces and punctuation and can remove diacritics; the other folds are applied by your code before indexing and before querying. bm25() returns lower values for better matches, so order ascending. Quote each word in the MATCH string, or FTS5 reads some words as operators.</p></aside>
+</section>
+
+<section class="slide" id="search-metrics" data-lo="LO6" data-label="Metrics" data-n="24" data-session="3">
+  <div class="kicker">Measure the search on its own</div>
+  <h2>Hit at 1 and recall at 3, on questions whose sections you know</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Question's section</th><th>Top three found</th></tr>
+      <tr><td>MR-04</td><td><b>MR-04</b>, MR-09, MR-01</td></tr>
+      <tr><td>MR-12</td><td>MR-02, <b>MR-12</b>, MR-30</td></tr>
+      <tr><td>MR-07</td><td><b>MR-07</b>, MR-08, MR-06</td></tr>
+      <tr><td>MR-21</td><td>MR-03, MR-05, MR-11</td></tr>
+    </table>
+    <div class="stack">
+      <div class="stat"><div class="big">0.50</div><div class="lbl">hit at 1: first result right in 2 of 4</div></div>
+      <div class="stat"><div class="big">0.75</div><div class="lbl">recall at 3: section in the top three in 3 of 4</div></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Four illustrative kiosk questions; the arithmetic is in labs/_tools/slide_numbers.py. Recall at 3 matters most when the answer prompt gets three sections; hit at 1 matters when it gets one. Measuring the search alone tells you whether a wrong answer was the search's fault or the model's.</p></aside>
+</section>
+
+<section class="slide" id="fusion" data-lo="LO6" data-label="Fusion" data-n="25" data-session="3">
+  <div class="kicker">Combining rankings</div>
+  <h2>Reciprocal rank fusion rewards sections both searches rank well</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Section</th><th>Keywords</th><th>Embeddings</th><th>Score</th></tr>
+      <tr><td>MR-12</td><td>3rd</td><td>1st</td><td>0.0323</td></tr>
+      <tr><td>MR-04</td><td>1st</td><td>4th</td><td>0.0320</td></tr>
+      <tr><td>MR-09</td><td>2nd</td><td>not found</td><td>0.0161</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>Score: the sum of 1 / (60 + rank) over the lists</li>
+      <li>No scores to calibrate: only ranks</li>
+      <li>A section found by one search still counts, lower</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The constant 60 comes from the paper that introduced reciprocal rank fusion and is the usual default. Illustrative kiosk ranks; the arithmetic is in labs/_tools/slide_numbers.py.</p></aside>
+</section>
+
+<section class="slide" id="check-search" data-label="Checkpoint" data-n="26" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why did the search miss?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6" data-id="check-search-q1">
+    <p class="lead">An owner asks in Arabic about <span class="ar">رسوم المظلة</span>. The keyword search returns nothing from the section that begins <span class="ar">الرسوم السنوية للمظلات</span>, though the topic is the same. What is the most likely cause?</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">Its words carry the article and other forms</div>
+      <div class="opt" data-why="Thinks diacritics are the only Arabic variation a search must handle" data-k="B">The section was indexed with diacritics</div>
+      <div class="opt" data-why="Assumes BM25 cannot rank Arabic text at all" data-k="C">BM25 does not work on Arabic text at all</div>
+      <div class="opt" data-why="Blames the volume of text rather than how the words are written" data-k="D">The rule book is too long for a keyword search</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> <span class="ar">الرسوم</span> and <span class="ar">المظلات</span> are different tokens from <span class="ar">رسوم</span> and <span class="ar">المظلة</span> unless something strips or matches the forms.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Remedies: light stemming that strips the article, prefix queries in FTS5, or an embedding search fused with the keyword one.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-3" data-auto="lab" data-lab="3.3" data-label="Lab 3.3" data-n="27" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.3 · 35 min</div><h2>Keyword and embedding search</h2><p class="lead small">Normalise Arabic, build SQLite full-text search and an embedding search over the 18 sections, score both on the 22 answerable questions with hit at 1 and recall at 3, and fuse the two rankings.</p><a class="nb" href="../labs/D3_3_search.ipynb">D3_3_search.ipynb</a></div><ul class="checklist"><li>Arabic normalisation <span class="min">6 min</span></li><li>SQLite full-text search over the sections <span class="min">8 min</span></li><li>Embedding search <span class="min">8 min</span></li><li>Hit at 1 and recall at 3 <span class="min">8 min</span></li><li>Fuse the two rankings <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Find the question both searches miss and say why</li></ul></div>
+  <aside class="notes"><p>Lab 3.3 indexes both language halves of each section. Common slips: folding the passages but not the question, FTS5 syntax errors from unquoted words, and counting the same section twice in a top three. Stand-in embeddings are hashed character groups; with a key the embedding route is a real model and the comparison changes.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-label="Session 4" data-n="28">
+  <div class="kicker">Session 4</div>
+  <h1>Citations and saying no answer exists</h1>
+  <ul class="bullets outcomes"><li>Write a grounded prompt that cites section ids</li><li>Decline when the retrieved sections hold no answer</li><li>Score correctness, citation accuracy and refusals by code</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="debrief-3-3" data-lo="LO6" data-label="Debrief" data-n="29" data-session="4">
+  <div class="kicker">After Lab 3.3</div>
+  <h2>The misses that both searches share</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>Different errors</h4><p class="small mb0">Each search missed questions the other found; fusion kept the better of each.</p></div>
+    <div class="card c-coral flat"><h4>Shared errors</h4><p class="small mb0">Where both missed, read the question and the section side by side: the reason is usually in how a word is written.</p></div>
+  </div>
+  <aside class="notes"><p>On Rafeef's handbook, the shared misses were fee questions: two sections talk about fees, and Arabic questions lose matches to the article. Ask who ran the embedding route with a key and whether real embeddings closed the gap; note the provider.</p></aside>
+</section>
+
+<section class="slide" id="grounded-prompt" data-lo="LO6" data-label="Grounded prompt" data-n="30" data-session="4">
+  <div class="kicker">Answering from sources</div>
+  <h2>A grounded prompt: sources in marked blocks, rules that say how to use them</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="kiosk prompt (excerpt)"><code class="language-text">[system]
+Answer only from the rule book extracts.
+Cite each extract you used as {MR-07}.
+If they do not answer, say so and name
+the desk&#x27;s phone line.
+[user]
+&lt;extract ref=&quot;MR-07&quot;&gt;…&lt;/extract&gt;
+&lt;extract ref=&quot;MR-12&quot;&gt;…&lt;/extract&gt;
+Owner&#x27;s question: …</code></pre>
+    <ul class="bullets">
+      <li>Every claim points to a section a person can open</li>
+      <li>Retrieved text is untrusted too: Day 2's fence applies</li>
+      <li>Saying "not in the sources" is an answer, not a failure</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The kiosk prompt uses its own markup and citation style on purpose; Lab 3.4 has participants write Rafeef's, with its own section ids and refusal marker. The marker should be something code can detect exactly.</p></aside>
+</section>
+
+<section class="slide" id="check-citations-by-code" data-lo="LO6" data-label="Citations" data-n="31" data-session="4">
+  <div class="kicker">Citations are claims</div>
+  <h2>Check every citation in code before the answer goes out</h2>
+  <table class="t small">
+    <tr><th>Check</th><th>Catches</th></tr>
+    <tr><td>Each cited id is one of the sections the prompt gave</td><td>A made-up section, or one from memory</td></tr>
+    <tr><td>Each number in the answer appears in a cited section</td><td>A fee or a limit taken from somewhere else</td></tr>
+    <tr><td>An answer that is not a refusal cites something</td><td>An answer from general knowledge</td></tr>
+  </table>
+  <aside class="notes"><p>These checks are cheap, exact and run on every answer. They do not prove the answer is faithful in every word; Day 4 adds a model grader for that, measured against an officer's labels.</p></aside>
+</section>
+
+<section class="slide" id="refusals" data-lo="LO6" data-label="Refusals" data-n="32" data-session="4">
+  <div class="kicker">Saying no answer exists</div>
+  <h2>Score refusals both ways: the right ones and the wrong ones</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Correct refusal</h4><p class="small mb0">The rule book does not answer, and the assistant says so and names the human route.</p></div>
+    <div class="card c-coral"><h4>False refusal</h4><p class="small mb0">The answer is in the sections, and the assistant declines anyway. An assistant that refuses everything scores perfectly on the first number.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>The worst case</b> is neither: an unanswerable question answered with confidence from a section that looks close.</div>
+  <aside class="notes"><p>Report correct refusals among the unanswerable questions and false refusals among the answerable ones, separately. The evaluation sets in Day 4 and in the capstone include unanswerable cases for this reason.</p></aside>
+</section>
+
+<section class="slide" id="newer-rules" data-lo="LO6" data-label="Superseded text" data-n="33" data-session="4">
+  <div class="kicker">When sources disagree</div>
+  <h2>Tell the model what to do when one section replaces another</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Kiosk owner</span>What is the annual awning fee?</div>
+      <div class="msg ai bad"><span class="who">Assistant</span>The awning fee is the amount in last year's schedule {MR-08}.</div>
+    </div>
+    <ul class="bullets">
+      <li>Rule books keep old sections next to new ones</li>
+      <li>Retrieval may return both; the older may match the question better</li>
+      <li>A rule in the prompt, a check in code, and a note to the book's owner</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The kiosk example is generic on purpose. Do not tell participants which of Rafeef's sections replaces which; Lab 3.4's notebook leads them to it after scoring. The lasting fix is the handbook owner's: remove or mark the superseded section.</p></aside>
+</section>
+
+<section class="slide" id="two-runs" data-lo="LO6" data-label="Two runs" data-n="34" data-session="4">
+  <div class="kicker">One run is an anecdote</div>
+  <h2>Run the whole set twice and report both</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>At temperature above zero, answers vary between runs</li>
+      <li>Even at zero, some routes are not fully deterministic</li>
+      <li>Report both runs and the questions that changed, not the better run</li>
+    </ul>
+    <div class="card c-coral flat"><h4>The capstone asks for this</h4><p class="small mb0">The 30-case evaluation is reported from two runs, with the spread between them.</p></div>
+  </div>
+  <aside class="notes"><p>A difference between two designs smaller than the spread between two runs of the same design is not a difference. The stand-in is nearly deterministic, so its spread is near zero; real models are not.</p></aside>
+</section>
+
+<section class="slide" id="check-grounded" data-label="Checkpoint" data-n="35" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which number is missing?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6" data-id="check-grounded-q1">
+    <p class="lead">A kiosk assistant reports: correct refusals 100% on the unanswerable questions, citations valid on every answer. What else must the report show before anyone trusts it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks speed is the next concern, before whether the answerable questions were answered" data-k="A">The median and slowest latency of all the answers</div>
+      <div class="opt" data-why="Assumes a second model's opinion is needed before basic counts are complete" data-k="B">A model grader's opinion of each answer</div>
+      <div class="opt" data-why="Believes the size of the rule book is a quality measure" data-k="C">How many sections the rule book has</div>
+      <div class="opt" data-ok data-k="D">Its false refusals on answerable questions</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> An assistant that declines everything has perfect refusals and valid citations, and helps nobody.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. The two reported numbers are both satisfied by an assistant that always says "not in the sources".</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-4" data-auto="lab" data-lab="3.4" data-label="Lab 3.4" data-n="36" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.4 · 35 min</div><h2>Ground and score answers on 30 questions</h2><p class="lead small">Answer the 30 questions from retrieved sections with citations, decline when the sections hold no answer, check every citation by code, score correctness, citation accuracy and refusal rate, and run it twice.</p><a class="nb" href="../labs/D3_4_grounded_answers.ipynb">D3_4_grounded_answers.ipynb</a></div><ul class="checklist"><li>Answer with section citations <span class="min">8 min</span></li><li>Decline when the sections hold no answer <span class="min">7 min</span></li><li>Check every citation by code <span class="min">6 min</span></li><li>Score correctness, citations and refusals <span class="min">8 min</span></li><li>Run twice and compare <span class="min">6 min</span></li><li class="stretch">✱ Stretch: Answer in the question's language and check both halves of a section</li></ul></div>
+  <aside class="notes"><p>Graded lab: correctness, citation accuracy and refusals from two runs are the evidence for LO6, and the capstone's grounded answering criterion builds on it. Common slips: a refusal marker the code cannot detect, a citation check that only looks at the format, comparing Arabic answers without folding, and reporting the better of two runs. The full set needs about 90 requests; quick mode runs 12 questions. Stand-in answers are scripted.</p></aside>
+</section>
+
+<!-- ======================= CLOSE ======================= -->
+<section class="slide" id="wrap-up" data-label="Wrap-up" data-n="37" data-session="4">
+  <div class="kicker">Day 3 · three things to keep</div>
+  <h2>Fix the path, measure the search, check the answer</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Workflows first</h4><p class="small mb0">Code for known paths; a loop only where the path depends on what it finds.</p></div>
+    <div class="card c-cyan"><h4>Search sets the ceiling</h4><p class="small mb0">Fold Arabic, use two searches, fuse them, measure hit at 1 and recall at 3.</p></div>
+    <div class="card c-coral"><h4>Grounded answers</h4><p class="small mb0">Citations checked in code, refusals scored both ways, two runs reported.</p></div>
+  </div>
+  <aside class="notes"><p>Lab 3.4 debrief here: ask which fee the stale answers gave, which section they cited, and which section says it replaces another. Ask who found the section whose English and Arabic halves disagree, and who they would report it to: the senior permits officer who owns the handbook.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-n="38" data-session="4">
+  <div class="kicker">Before Day 4</div>
+  <h2>Tomorrow: measuring Rafeef, and choosing its model</h2>
+  <ul class="bullets">
+    <li>Guided study (60 minutes): finish Lab 3.4 and keep its run files</li>
+    <li>Read the Parks and Facilities Bookings handbook in <code>labs/capstone/</code>: the capstone starts tomorrow</li>
+    <li>Write down three ways you have seen Rafeef fail this week</li>
+  </ul>
+  <aside class="notes"><p>The third bullet seeds Day 4's error analysis: participants compare their list with what the pilot traces show. Remind them that Day 4's Lab 4.4 runs three models and needs quick mode on the free tier.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:19:22Z","version":"2027.1.0","commit":"c8c2624"},"course":{"id":"dev-llm-201","code":"DEV-LLM-201","title":"Building Applications on Language Models","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-llm-201/","repo":"SDAIAAcademy/dev-llm-201","home":"../index.html"},"deck":{"id":"day3","kind":"day","day":3,"label":"Day 3","title":"Workflows and grounded answers","prev":"day2.html","next":"day4.html","md":"day3.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Fixed workflows before agents","slide":"s1","outcomes":["Draw a request's path before giving a model the choice","Build a fixed workflow of route, extract, look up and reply","Compare it with a tool loop on correctness, calls and variance"],"minutes":60,"lab":{"id":"3.1","title":"A fixed workflow before an agent","minutes":35,"href":"../labs/D3_1_workflow_first.ipynb"}},{"n":2,"label":"Session 2","title":"Prompt versus retrieval on demand","slide":"s2","outcomes":["Count what the whole handbook costs in every call","Fetch only the sections a question needs","Choose between the two for a stated volume and budget"],"minutes":60,"lab":{"id":"3.2","title":"Whole handbook or retrieved sections","minutes":30,"href":"../labs/D3_2_prompt_or_retrieval.ipynb"}},{"n":3,"label":"Session 3","title":"Keyword and embedding search over a small corpus","slide":"s3","outcomes":["Normalise Arabic text before keyword search","Build keyword and embedding search over the handbook","Score search on hit at 1 and recall at 3"],"minutes":60,"lab":{"id":"3.3","title":"Keyword and embedding search","minutes":35,"href":"../labs/D3_3_search.ipynb"}},{"n":4,"label":"Session 4","title":"Citations and saying no answer exists","slide":"s4","outcomes":["Write a grounded prompt that cites section ids","Decline when the retrieved sections hold no answer","Score correctness, citation accuracy and refusals by code"],"minutes":60,"lab":{"id":"3.4","title":"Ground and score answers on 30 questions","minutes":35,"href":"../labs/D3_4_grounded_answers.ipynb"}}],"slides":[{"id":"title","n":1,"title":"Workflows and grounded answers","kind":"title","session":0,"hash":"af4b14fc","md":"#### [day3#title] Workflows and grounded answers\n\n*SDAIA Academy · Building Applications on Language Models*\n\nDay 3: Fixed workflows first, then answers that come from the handbook, cite it and say when it is silent\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · DEV-LLM-201","notes":"Day 3 asks two design questions before any code: does this request need a model to decide its steps, and does the model need the whole handbook or a few sections? Then it builds search and grounded answers with citations and refusals. Start with the review question.","minutes":null,"lo":[]},{"id":"review-day2","n":2,"title":"A tool error the model can use","kind":"quiz","session":0,"hash":"bee05552","md":"#### [day3#review-day2] A tool error the model can use\n\n*Review · Day 2*\n\n**Question:** The kiosk desk's `renewal_status` tool receives `\"MK 218\"`. Which result gives the model the best chance to recover?\n\n- A. Raise an exception so the loop stops at once\n- B. Return `{\"error\": \"invalid input\"}`\n- C. An error naming the format, with an example\n- D. Fix the number quietly and return the status","notes":"Answer: C. Option D is tempting and sometimes acceptable for harmless normalisation, but the model never learns the format and the trace hides the slip. The course's tools return the error and let the model resend.","minutes":null,"lo":[]},{"id":"agenda","n":3,"title":"Workflows and grounded answers","kind":"content","session":0,"hash":"ca6a4939","md":"#### [day3#agenda] Workflows and grounded answers\n\n*Today*\n\n- **Session 1 · Fixed workflows before agents**: Most desk requests follow a path you can write down: write it as code first\n- **Session 2 · Prompt versus retrieval on demand**: Put the whole handbook in the prompt, or fetch the sections a question needs\n- **Session 3 · Keyword and embedding search over a small corpus**: Two ways to find the right section, scored on questions with known answers\n- **Session 4 · Citations and saying no answer exists**: An answer cites its section, and a question the handbook does not answer gets a refusal","notes":"","minutes":null,"lo":[]},{"id":"s1","n":4,"title":"Fixed workflows before agents","kind":"section","session":1,"hash":"08cfb32a","md":"#### [day3#s1] Fixed workflows before agents\n\n*Session 1*\n\n- Draw a request's path before giving a model the choice\n- Build a fixed workflow of route, extract, look up and reply\n- Compare it with a tool loop on correctness, calls and variance","notes":"","minutes":null,"lo":["LO4"]},{"id":"workflow-or-agent","n":5,"title":"In a workflow your code fixes the steps; in an agent the model chooses them","kind":"content","session":1,"hash":"b8036557","md":"#### [day3#workflow-or-agent] In a workflow your code fixes the steps; in an agent the model chooses them\n\n*Two designs*\n\n- **Fixed workflow.** Code routes the request, then runs known steps: extract, look up, reply. The model is called where judgement is needed, and nowhere else.\n- **Tool loop (agent).** The model sees the tools and decides which to call, in what order, and when to stop. Flexible, and every decision is another call.\n\n> **Start with the workflow.** Give the model a choice only where the path cannot be written down in advance.","notes":"This follows the common advice from model providers' engineering guides: use the simplest design that works, and add autonomy only when it pays. Ask: which of the desk's requests have a path you could draw on a whiteboard today? Most of them.","minutes":null,"lo":["LO4"]},{"id":"draw-the-path","n":6,"title":"Draw each request's path before you give a model the choice","kind":"content","session":1,"hash":"dc601e55","md":"#### [day3#draw-the-path] Draw each request's path before you give a model the choice\n\n*The kiosk desk · an example*\n\n1. **Route** one model call: which kind of request?\n2. **Extract** the licence number, by code\n3. **Look up** the licence record\n4. **Reply** from a template, in the owner's language\n\n| Kiosk request | Path |\n| --- | --- |\n| \"Is my renewal done?\" | route → look up → reply |\n| \"What are the market's opening hours?\" | route → rule book → answer |\n| \"I want to dispute my fine\" | route → an officer |","notes":"Parallel example: the kiosk desk's paths, not Rafeef's. In Lab 3.1 participants draw Rafeef's own paths. Point out that the router is the only model call on the first path: the facts come from the database and the words from a template.","minutes":null,"lo":["LO4"]},{"id":"measure-both","n":7,"title":"Compare the two designs on the same requests","kind":"content","session":1,"hash":"6e0c8594","md":"#### [day3#measure-both] Compare the two designs on the same requests\n\n*Evidence, not taste*\n\n| Measure | Why it matters |\n| --- | --- |\n| Correctness | The right path, and the right facts in the reply |\n| Model calls | Each call adds latency and, on a paid route, cost |\n| Tokens | A loop resends the growing history on every call |\n| Variance | How many replies change when you run the same requests again |","notes":"The loop's token count grows because every step sends the whole conversation so far, including tool results. Variance matters for testing: a design whose output changes between runs needs more runs before you can trust a score. The stand-in's choices are scripted, so its variance tells you little; with a real model, run twice.","minutes":null,"lo":["LO4"]},{"id":"when-loop-earns","n":8,"title":"A loop pays when the next step depends on what the last one found","kind":"content","session":1,"hash":"cd392e0d","md":"#### [day3#when-loop-earns] A loop pays when the next step depends on what the last one found\n\n*When a loop earns its cost*\n\n- The order of steps cannot be fixed in advance\n- The number of steps varies with the case\n- A wrong step is cheap and can be undone\n\n- **And it still needs.** A bound on steps, tools that check their inputs, confirmation before writes, and saved traces. Day 2's rules apply inside the loop.","notes":"An example of a path that might earn a loop at the kiosk desk: an owner whose licence, stall transfer and unpaid fine interact, where the next lookup depends on the last result. Even then, the writes stay behind a confirmation.","minutes":null,"lo":["LO4"]},{"id":"check-workflow","n":9,"title":"Which design?","kind":"quiz","session":1,"hash":"5d976781","md":"#### [day3#check-workflow] Which design?\n\n*Checkpoint*\n\n**Question:** On 20 kiosk requests, a workflow and a tool loop are both right on every status question. The loop used three times the model calls. What do you ship for status questions?\n\n- A. The loop, since it can handle requests nobody planned for\n- B. The workflow: equally right, fewer calls, testable steps\n- C. Either: the scores are the same, so it does not matter\n- D. The loop, with a larger model to cut the number of calls","notes":"Answer: B. Use option A to say where the loop can still sit: as a fallback for requests the router cannot place, behind the same bounds.","minutes":null,"lo":[]},{"id":"lab-3-1","n":10,"title":"A fixed workflow before an agent","kind":"lab","session":1,"hash":"a576dd94","md":"#### [day3#lab-3-1] A fixed workflow before an agent\n\nLab 3.1 · 35 min\n\nWrite the desk's three request paths as a fixed workflow, run 20 requests through it and through a tool loop, and compare correctness, model calls, tokens and variance before deciding which path earns a loop.\n\n[D3_1_workflow_first.ipynb](https://sdaiaacademy.github.io/dev-llm-201/labs/D3_1_workflow_first.ipynb)\n\n- [ ] Draw the desk's three paths (5 min)\n- [ ] Route, extract, look up, reply: as code (10 min)\n- [ ] The same 20 requests through a tool loop (8 min)\n- [ ] Compare correctness, calls, tokens and variance (8 min)\n- [ ] Decide which path earns a loop (4 min)\n- [ ] ✱ Stretch: Add a fourth path for complaints without touching the other three","notes":"Lab 3.1 uses the first 20 requests and a fresh copy of the case database. Common slips: letting the router's free text decide the path (map unknown labels to an officer), extracting the case number with a model when a regular expression is exact, and counting the loop's calls from the replies only. Stand-in numbers are scripted; the handbook path's answers depend on the simple reference search, which Session 3 improves.","minutes":null,"lo":[]},{"id":"s2","n":11,"title":"Prompt versus retrieval on demand","kind":"section","session":2,"hash":"48b5b4e2","md":"#### [day3#s2] Prompt versus retrieval on demand\n\n*Session 2*\n\n- Count what the whole handbook costs in every call\n- Fetch only the sections a question needs\n- Choose between the two for a stated volume and budget","notes":"","minutes":null,"lo":["LO6","LO5"]},{"id":"debrief-3-1","n":12,"title":"Where each design went wrong","kind":"content","session":2,"hash":"53c4ce80","md":"#### [day3#debrief-3-1] Where each design went wrong\n\n*After Lab 3.1*\n\n- **The workflow.** Lookups and bookings were right by construction. Its misses sat on the handbook path, where the answer depends on finding the right section.\n- **The loop.** Read what it did with cancellations and complaints: did it call a tool it had no reason to call?","notes":"Ask for the table from two participants, one with a key if possible, and name the provider next to each. On the stand-in the loop looked up the case for complaints and cancellations instead of handing them to an officer, and could not answer fee questions without a case number: scripted behaviour, but the kind of drift real loops show. The handbook path's misses lead straight into this session.","minutes":null,"lo":["LO4"]},{"id":"whole-or-sections","n":13,"title":"Send the whole rule book, or only the sections a question needs","kind":"content","session":2,"hash":"ff6e5c27","md":"#### [day3#whole-or-sections] Send the whole rule book, or only the sections a question needs\n\n*Grounding*\n\n- **The whole book in every prompt.** Nothing to search, nothing to miss. Every question pays for every section, and long prompts are slower.\n- **Retrieved sections.** Short prompts, low cost. The answer can be no better than the search: a missed section is a wrong answer.","notes":"Retrieval on demand is what people usually mean by RAG. Long context windows make the first option possible for small documents; the question is cost, latency and accuracy at the desk's volume. Rafeef's handbook has 18 sections; participants measure both in Lab 3.2.","minutes":null,"lo":["LO6"]},{"id":"count-the-cost","n":14,"title":"Price both at the volume you expect, from the provider's price list","kind":"content","session":2,"hash":"917fb11a","md":"#### [day3#count-the-cost] Price both at the volume you expect, from the provider's price list\n\n*The kiosk desk · illustrative*\n\n- **$6.56** a month, whole rule book (6,400 tokens)\n- **$0.86** a month, two sections (700 tokens)\n- **$64.16** a month, whole book at 400 sections\n\n5,000 questions a month, 80 output tokens each, at the paid price of `gemma-31b` in the course's price sheet (read 2026-11-24).","notes":"The kiosk desk's sizes and volume are illustrative inputs; the arithmetic is in labs/_tools/slide_numbers.py and the prices in labs/data/price_sheet.json, read from OpenRouter's models list on 2026-11-24. The point: at small volume the whole book can be cheap enough, and the decision turns on accuracy and growth. Do not give Rafeef's numbers: participants measure them.","minutes":null,"lo":["LO5"]},{"id":"tokens-from-usage","n":15,"title":"Count tokens from the response's usage, not by counting words","kind":"content","session":2,"hash":"cd338451","md":"#### [day3#tokens-from-usage] Count tokens from the response's usage, not by counting words\n\n*Counting what you pay for*\n\n```python\n# file: python\nr = G.chat(messages, alias=\"gemma-31b\")\nr.input_tokens, r.output_tokens\n# what the provider billed for this call\n```\n\n- Tokenizers split Arabic and English differently, and differ between models\n- The same handbook costs a different number of tokens on each model\n- Reasoning tokens are billed as output, though you never see them","notes":"Words-times-a-factor estimates are fine for a first guess and wrong for a budget. The stand-in estimates tokens from characters, so its counts are scripted; with a key, compare models. Reasoning tokens came up on Day 1.","minutes":null,"lo":["LO5"]},{"id":"stable-prefix","n":16,"title":"Put what never changes first, the question last","kind":"content","session":2,"hash":"52012b17","md":"#### [day3#stable-prefix] Put what never changes first, the question last\n\n*Order matters*\n\n1. **Rules** the same for every question\n2. **Sources** the same when the whole book is sent\n3. **Question** different every time\n\nSome providers cache a prompt's repeated beginning and bill it at a lower rate or answer it faster. A stable prefix also makes prompts easier to compare in a diff.","notes":"Whether a cache applies, and at what discount, depends on the provider and the model; check the provider's documentation before counting on it. The course's labs do not rely on any cache discount. The stretch in Lab 3.2 measures how much of two prompts is shared from the start.","minutes":null,"lo":["LO5"]},{"id":"check-retrieval","n":17,"title":"Whole book or sections?","kind":"quiz","session":2,"hash":"f9fe94c6","md":"#### [day3#check-retrieval] Whole book or sections?\n\n*Checkpoint*\n\n**Question:** With two retrieved sections the kiosk assistant answers fewer questions right than with the whole rule book. Reading the misses, the right section was not among the two in each case. What do you change first?\n\n- A. Use a larger model for the answers\n- B. Tell the model to answer more carefully\n- C. Switch to the whole rule book for good\n- D. Improve the search, then compare again","notes":"Answer: D. Option C is a defensible decision for a small book, but only after you know whether a better search closes the gap; Session 3 measures that.","minutes":null,"lo":[]},{"id":"lab-3-2","n":18,"title":"Whole handbook or retrieved sections","kind":"lab","session":2,"hash":"1eca1051","md":"#### [day3#lab-3-2] Whole handbook or retrieved sections\n\nLab 3.2 · 30 min\n\nCount the tokens of the whole handbook, price it per question at 2,000 questions a month, answer ten questions with the whole handbook and with two retrieved sections, and write the desk's choice with its numbers.\n\n[D3_2_prompt_or_retrieval.ipynb](https://sdaiaacademy.github.io/dev-llm-201/labs/D3_2_prompt_or_retrieval.ipynb)\n\n- [ ] Tokens for the whole handbook in the prompt (5 min)\n- [ ] Cost per question at 2,000 questions a month (6 min)\n- [ ] Answers with the whole handbook (7 min)\n- [ ] Answers with two retrieved sections (7 min)\n- [ ] Choose for the desk and write why (5 min)\n- [ ] ✱ Stretch: Order the sections so the stable part of the prompt comes first","notes":"Lab 3.2 uses the 22 answerable questions and the course's simple keyword search. Common slips: pricing with the free route (zero) instead of the paid price, mixing up per-million and per-token prices, and choosing without writing the numbers down. The choice can go either way; what is graded in the capstone is that the numbers support it.","minutes":null,"lo":[]},{"id":"s3","n":19,"title":"Keyword and embedding search over a small corpus","kind":"section","session":3,"hash":"77424ff5","md":"#### [day3#s3] Keyword and embedding search over a small corpus\n\n*Session 3*\n\n- Normalise Arabic text before keyword search\n- Build keyword and embedding search over the handbook\n- Score search on hit at 1 and recall at 3","notes":"","minutes":null,"lo":["LO6"]},{"id":"debrief-3-2","n":20,"title":"Which way did your numbers point?","kind":"content","session":3,"hash":"525a27d4","md":"#### [day3#debrief-3-2] Which way did your numbers point?\n\n*After Lab 3.2*\n\n- **Cost.** At the desk's volume the gap between the designs is real but small in money. Check your monthly figures against your neighbour's.\n- **Accuracy.** The retrieval design lost points on questions whose section the simple search missed. That is this session's work.","notes":"Ask two participants for their choice and the sentence that justifies it. Both choices are acceptable if the numbers support them. The simple search missed several fee questions: name them now, because Session 3 starts from them.","minutes":null,"lo":["LO6"]},{"id":"two-searches","n":21,"title":"Keywords match words; embeddings match meaning","kind":"content","session":3,"hash":"b949e027","md":"#### [day3#two-searches] Keywords match words; embeddings match meaning\n\n*Two ways to find a section*\n\n- **Keyword search (BM25).** Ranks sections that share rare words with the question. Exact on numbers, names and codes; blind to synonyms.\n- **Embedding search.** Turns texts into vectors and ranks by similarity. Finds paraphrases and, with a multilingual model, other languages; can miss an exact code.\n\n> **Use both.** Their errors differ, so a fused ranking usually beats either one.","notes":"SQLite's FTS5 gives BM25 ranking with no extra service, which is enough for a corpus of this size. The embedding route in gateway.toml is a free hosted model; the stand-in replaces it with hashed character groups, which match spellings, not meanings: say so whenever stand-in numbers are compared.","minutes":null,"lo":["LO6"]},{"id":"arabic-text","n":22,"title":"Fold Arabic spellings on both sides before you match","kind":"content","session":3,"hash":"a02a2a5a","md":"#### [day3#arabic-text] Fold Arabic spellings on both sides before you match\n\n*Arabic before search*\n\n| Variant | Example | Folded to |\n| --- | --- | --- |\n| Hamza on alif | إلغاء · أسواق | الغاء · اسواق |\n| Taa marbuta | المظلة | المظله |\n| Alif maqsura | المبنى | المبني |\n| Diacritics, tatweel | رُخْصَة · رخـصة | رخصه |\n| Arabic-Indic digits | MK-٠٢١٨ | MK-0218 |","notes":"Folding loses a little meaning and gains many matches; for search it is the right trade. One thing folding does not fix: the definite article and attached prefixes stay part of the word, so a keyword search for one form misses the other. Light stemming or an embedding model helps there; participants meet it in the lab.","minutes":null,"lo":["LO6"]},{"id":"fts5","n":23,"title":"FTS5 builds the index and ranks with BM25","kind":"content","session":3,"hash":"ee268dee","md":"#### [day3#fts5] FTS5 builds the index and ranks with BM25\n\n*Keyword search in SQLite*\n\n```python\n# file: python · kiosk rule book\ncon.execute(\"\"\"CREATE VIRTUAL TABLE rules USING fts5(\n    sid UNINDEXED, body,\n    tokenize = 'unicode61 remove_diacritics 2')\"\"\")\ncon.executemany(\"INSERT INTO rules VALUES (?, ?)\",\n                [(sid, fold(text)) for sid, text in RULE_BOOK])\ncon.execute(\"\"\"SELECT sid FROM rules WHERE rules MATCH ?\n               ORDER BY bm25(rules) LIMIT 3\"\"\", ('\"awning\" OR \"shade\"',))\n```","notes":"The unicode61 tokenizer splits on spaces and punctuation and can remove diacritics; the other folds are applied by your code before indexing and before querying. bm25() returns lower values for better matches, so order ascending. Quote each word in the MATCH string, or FTS5 reads some words as operators.","minutes":null,"lo":["LO6"]},{"id":"search-metrics","n":24,"title":"Hit at 1 and recall at 3, on questions whose sections you know","kind":"content","session":3,"hash":"6a52e431","md":"#### [day3#search-metrics] Hit at 1 and recall at 3, on questions whose sections you know\n\n*Measure the search on its own*\n\n| Question's section | Top three found |\n| --- | --- |\n| MR-04 | **MR-04**, MR-09, MR-01 |\n| MR-12 | MR-02, **MR-12**, MR-30 |\n| MR-07 | **MR-07**, MR-08, MR-06 |\n| MR-21 | MR-03, MR-05, MR-11 |\n\n- **0.50** hit at 1: first result right in 2 of 4\n- **0.75** recall at 3: section in the top three in 3 of 4","notes":"Four illustrative kiosk questions; the arithmetic is in labs/_tools/slide_numbers.py. Recall at 3 matters most when the answer prompt gets three sections; hit at 1 matters when it gets one. Measuring the search alone tells you whether a wrong answer was the search's fault or the model's.","minutes":null,"lo":["LO6"]},{"id":"fusion","n":25,"title":"Reciprocal rank fusion rewards sections both searches rank well","kind":"content","session":3,"hash":"aec9a549","md":"#### [day3#fusion] Reciprocal rank fusion rewards sections both searches rank well\n\n*Combining rankings*\n\n| Section | Keywords | Embeddings | Score |\n| --- | --- | --- | --- |\n| MR-12 | 3rd | 1st | 0.0323 |\n| MR-04 | 1st | 4th | 0.0320 |\n| MR-09 | 2nd | not found | 0.0161 |\n\n- Score: the sum of 1 / (60 + rank) over the lists\n- No scores to calibrate: only ranks\n- A section found by one search still counts, lower","notes":"The constant 60 comes from the paper that introduced reciprocal rank fusion and is the usual default. Illustrative kiosk ranks; the arithmetic is in labs/_tools/slide_numbers.py.","minutes":null,"lo":["LO6"]},{"id":"check-search","n":26,"title":"Why did the search miss?","kind":"quiz","session":3,"hash":"aac73ae9","md":"#### [day3#check-search] Why did the search miss?\n\n*Checkpoint*\n\n**Question:** An owner asks in Arabic about رسوم المظلة. The keyword search returns nothing from the section that begins الرسوم السنوية للمظلات, though the topic is the same. What is the most likely cause?\n\n- A. Its words carry the article and other forms\n- B. The section was indexed with diacritics\n- C. BM25 does not work on Arabic text at all\n- D. The rule book is too long for a keyword search","notes":"Answer: A. Remedies: light stemming that strips the article, prefix queries in FTS5, or an embedding search fused with the keyword one.","minutes":null,"lo":[]},{"id":"lab-3-3","n":27,"title":"Keyword and embedding search","kind":"lab","session":3,"hash":"17b29f0c","md":"#### [day3#lab-3-3] Keyword and embedding search\n\nLab 3.3 · 35 min\n\nNormalise Arabic, build SQLite full-text search and an embedding search over the 18 sections, score both on the 22 answerable questions with hit at 1 and recall at 3, and fuse the two rankings.\n\n[D3_3_search.ipynb](https://sdaiaacademy.github.io/dev-llm-201/labs/D3_3_search.ipynb)\n\n- [ ] Arabic normalisation (6 min)\n- [ ] SQLite full-text search over the sections (8 min)\n- [ ] Embedding search (8 min)\n- [ ] Hit at 1 and recall at 3 (8 min)\n- [ ] Fuse the two rankings (5 min)\n- [ ] ✱ Stretch: Find the question both searches miss and say why","notes":"Lab 3.3 indexes both language halves of each section. Common slips: folding the passages but not the question, FTS5 syntax errors from unquoted words, and counting the same section twice in a top three. Stand-in embeddings are hashed character groups; with a key the embedding route is a real model and the comparison changes.","minutes":null,"lo":[]},{"id":"s4","n":28,"title":"Citations and saying no answer exists","kind":"section","session":4,"hash":"5abbc0c8","md":"#### [day3#s4] Citations and saying no answer exists\n\n*Session 4*\n\n- Write a grounded prompt that cites section ids\n- Decline when the retrieved sections hold no answer\n- Score correctness, citation accuracy and refusals by code","notes":"","minutes":null,"lo":["LO6"]},{"id":"debrief-3-3","n":29,"title":"The misses that both searches share","kind":"content","session":4,"hash":"f95673fd","md":"#### [day3#debrief-3-3] The misses that both searches share\n\n*After Lab 3.3*\n\n- **Different errors.** Each search missed questions the other found; fusion kept the better of each.\n- **Shared errors.** Where both missed, read the question and the section side by side: the reason is usually in how a word is written.","notes":"On Rafeef's handbook, the shared misses were fee questions: two sections talk about fees, and Arabic questions lose matches to the article. Ask who ran the embedding route with a key and whether real embeddings closed the gap; note the provider.","minutes":null,"lo":["LO6"]},{"id":"grounded-prompt","n":30,"title":"A grounded prompt: sources in marked blocks, rules that say how to use them","kind":"content","session":4,"hash":"585cd5d3","md":"#### [day3#grounded-prompt] A grounded prompt: sources in marked blocks, rules that say how to use them\n\n*Answering from sources*\n\n```text\n# file: kiosk prompt (excerpt)\n[system]\nAnswer only from the rule book extracts.\nCite each extract you used as {MR-07}.\nIf they do not answer, say so and name\nthe desk's phone line.\n[user]\n\u003cextract ref=\"MR-07\">…\u003c/extract>\n\u003cextract ref=\"MR-12\">…\u003c/extract>\nOwner's question: …\n```\n\n- Every claim points to a section a person can open\n- Retrieved text is untrusted too: Day 2's fence applies\n- Saying \"not in the sources\" is an answer, not a failure","notes":"The kiosk prompt uses its own markup and citation style on purpose; Lab 3.4 has participants write Rafeef's, with its own section ids and refusal marker. The marker should be something code can detect exactly.","minutes":null,"lo":["LO6"]},{"id":"check-citations-by-code","n":31,"title":"Check every citation in code before the answer goes out","kind":"content","session":4,"hash":"9deb1a23","md":"#### [day3#check-citations-by-code] Check every citation in code before the answer goes out\n\n*Citations are claims*\n\n| Check | Catches |\n| --- | --- |\n| Each cited id is one of the sections the prompt gave | A made-up section, or one from memory |\n| Each number in the answer appears in a cited section | A fee or a limit taken from somewhere else |\n| An answer that is not a refusal cites something | An answer from general knowledge |","notes":"These checks are cheap, exact and run on every answer. They do not prove the answer is faithful in every word; Day 4 adds a model grader for that, measured against an officer's labels.","minutes":null,"lo":["LO6"]},{"id":"refusals","n":32,"title":"Score refusals both ways: the right ones and the wrong ones","kind":"content","session":4,"hash":"d6df1fbe","md":"#### [day3#refusals] Score refusals both ways: the right ones and the wrong ones\n\n*Saying no answer exists*\n\n- **Correct refusal.** The rule book does not answer, and the assistant says so and names the human route.\n- **False refusal.** The answer is in the sections, and the assistant declines anyway. An assistant that refuses everything scores perfectly on the first number.\n\n> **The worst case** is neither: an unanswerable question answered with confidence from a section that looks close.","notes":"Report correct refusals among the unanswerable questions and false refusals among the answerable ones, separately. The evaluation sets in Day 4 and in the capstone include unanswerable cases for this reason.","minutes":null,"lo":["LO6"]},{"id":"newer-rules","n":33,"title":"Tell the model what to do when one section replaces another","kind":"content","session":4,"hash":"0bcd4a91","md":"#### [day3#newer-rules] Tell the model what to do when one section replaces another\n\n*When sources disagree*\n\n**Kiosk owner:** What is the annual awning fee?\n\n**Assistant (weak example):** The awning fee is the amount in last year's schedule {MR-08}.\n\n- Rule books keep old sections next to new ones\n- Retrieval may return both; the older may match the question better\n- A rule in the prompt, a check in code, and a note to the book's owner","notes":"The kiosk example is generic on purpose. Do not tell participants which of Rafeef's sections replaces which; Lab 3.4's notebook leads them to it after scoring. The lasting fix is the handbook owner's: remove or mark the superseded section.","minutes":null,"lo":["LO6"]},{"id":"two-runs","n":34,"title":"Run the whole set twice and report both","kind":"content","session":4,"hash":"a595ae41","md":"#### [day3#two-runs] Run the whole set twice and report both\n\n*One run is an anecdote*\n\n- At temperature above zero, answers vary between runs\n- Even at zero, some routes are not fully deterministic\n- Report both runs and the questions that changed, not the better run\n\n- **The capstone asks for this.** The 30-case evaluation is reported from two runs, with the spread between them.","notes":"A difference between two designs smaller than the spread between two runs of the same design is not a difference. The stand-in is nearly deterministic, so its spread is near zero; real models are not.","minutes":null,"lo":["LO6"]},{"id":"check-grounded","n":35,"title":"Which number is missing?","kind":"quiz","session":4,"hash":"0ec55cd8","md":"#### [day3#check-grounded] Which number is missing?\n\n*Checkpoint*\n\n**Question:** A kiosk assistant reports: correct refusals 100% on the unanswerable questions, citations valid on every answer. What else must the report show before anyone trusts it?\n\n- A. The median and slowest latency of all the answers\n- B. A model grader's opinion of each answer\n- C. How many sections the rule book has\n- D. Its false refusals on answerable questions","notes":"Answer: D. The two reported numbers are both satisfied by an assistant that always says \"not in the sources\".","minutes":null,"lo":[]},{"id":"lab-3-4","n":36,"title":"Ground and score answers on 30 questions","kind":"lab","session":4,"hash":"c5954c8d","md":"#### [day3#lab-3-4] Ground and score answers on 30 questions\n\nLab 3.4 · 35 min\n\nAnswer the 30 questions from retrieved sections with citations, decline when the sections hold no answer, check every citation by code, score correctness, citation accuracy and refusal rate, and run it twice.\n\n[D3_4_grounded_answers.ipynb](https://sdaiaacademy.github.io/dev-llm-201/labs/D3_4_grounded_answers.ipynb)\n\n- [ ] Answer with section citations (8 min)\n- [ ] Decline when the sections hold no answer (7 min)\n- [ ] Check every citation by code (6 min)\n- [ ] Score correctness, citations and refusals (8 min)\n- [ ] Run twice and compare (6 min)\n- [ ] ✱ Stretch: Answer in the question's language and check both halves of a section","notes":"Graded lab: correctness, citation accuracy and refusals from two runs are the evidence for LO6, and the capstone's grounded answering criterion builds on it. Common slips: a refusal marker the code cannot detect, a citation check that only looks at the format, comparing Arabic answers without folding, and reporting the better of two runs. The full set needs about 90 requests; quick mode runs 12 questions. Stand-in answers are scripted.","minutes":null,"lo":[]},{"id":"wrap-up","n":37,"title":"Fix the path, measure the search, check the answer","kind":"content","session":4,"hash":"55aa08c2","md":"#### [day3#wrap-up] Fix the path, measure the search, check the answer\n\n*Day 3 · three things to keep*\n\n- **Workflows first.** Code for known paths; a loop only where the path depends on what it finds.\n- **Search sets the ceiling.** Fold Arabic, use two searches, fuse them, measure hit at 1 and recall at 3.\n- **Grounded answers.** Citations checked in code, refusals scored both ways, two runs reported.","notes":"Lab 3.4 debrief here: ask which fee the stale answers gave, which section they cited, and which section says it replaces another. Ask who found the section whose English and Arabic halves disagree, and who they would report it to: the senior permits officer who owns the handbook.","minutes":null,"lo":[]},{"id":"next","n":38,"title":"Tomorrow: measuring Rafeef, and choosing its model","kind":"content","session":4,"hash":"38c10fdb","md":"#### [day3#next] Tomorrow: measuring Rafeef, and choosing its model\n\n*Before Day 4*\n\n- Guided study (60 minutes): finish Lab 3.4 and keep its run files\n- Read the Parks and Facilities Bookings handbook in `labs/capstone/`: the capstone starts tomorrow\n- Write down three ways you have seen Rafeef fail this week","notes":"The third bullet seeds Day 4's error analysis: participants compare their list with what the pilot traces show. Remind them that Day 4's Lab 4.4 runs three models and needs quick mode on the free tier.","minutes":null,"lo":[]}],"activities":[{"id":"review-day2-q1","slide":"review-day2","type":"single","prompt":"The kiosk desk's renewal_status tool receives \"MK 218\". Which result gives the model the best chance to recover?","options":[{"key":"A","text":"Raise an exception so the loop stops at once"},{"key":"B","text":"Return {\"error\": \"invalid input\"}"},{"key":"C","text":"An error naming the format, with an example"},{"key":"D","text":"Fix the number quietly and return the status"}],"correct":[2],"explanation":"A model can only correct what the error message tells it; a format and an example give it both.","misconceptions":["Thinks an exception is the clearest signal, though it ends the loop instead of informing the model","Believes a generic error is enough for the model to guess the format","","Assumes a tool should silently repair input, which hides a mistake the model will repeat"],"lo":["LO4"]},{"id":"check-workflow-q1","slide":"check-workflow","type":"single","prompt":"On 20 kiosk requests, a workflow and a tool loop are both right on every status question. The loop used three times the model calls. What do you ship for status questions?","options":[{"key":"A","text":"The loop, since it can handle requests nobody planned for"},{"key":"B","text":"The workflow: equally right, fewer calls, testable steps"},{"key":"C","text":"Either: the scores are the same, so it does not matter"},{"key":"D","text":"The loop, with a larger model to cut the number of calls"}],"correct":[1],"explanation":"When the path is known, a model choosing it adds calls and variance and buys nothing.","misconceptions":["Assumes flexibility is worth paying for even when the path never changes","","Thinks equal correctness on one sample means the designs are interchangeable in cost too","Believes a larger model fixes a design question"],"lo":["LO4"]},{"id":"check-retrieval-q1","slide":"check-retrieval","type":"single","prompt":"With two retrieved sections the kiosk assistant answers fewer questions right than with the whole rule book. Reading the misses, the right section was not among the two in each case. What do you change first?","options":[{"key":"A","text":"Use a larger model for the answers"},{"key":"B","text":"Tell the model to answer more carefully"},{"key":"C","text":"Switch to the whole rule book for good"},{"key":"D","text":"Improve the search, then compare again"}],"correct":[3],"explanation":"An answer cannot be right when its section was not retrieved; the search sets the ceiling.","misconceptions":["Blames the model for an answer it could not give from the sections it received","Thinks a firmer prompt can make up for missing source text","Treats the comparison as settled before fixing what caused the gap",""],"lo":["LO6"]},{"id":"check-search-q1","slide":"check-search","type":"single","prompt":"An owner asks in Arabic about رسوم المظلة. The keyword search returns nothing from the section that begins الرسوم السنوية للمظلات, though the topic is the same. What is the most likely cause?","options":[{"key":"A","text":"Its words carry the article and other forms"},{"key":"B","text":"The section was indexed with diacritics"},{"key":"C","text":"BM25 does not work on Arabic text at all"},{"key":"D","text":"The rule book is too long for a keyword search"}],"correct":[0],"explanation":"الرسوم and المظلات are different tokens from رسوم and المظلة unless something strips or matches the forms.","misconceptions":["","Thinks diacritics are the only Arabic variation a search must handle","Assumes BM25 cannot rank Arabic text at all","Blames the volume of text rather than how the words are written"],"lo":["LO6"]},{"id":"check-grounded-q1","slide":"check-grounded","type":"single","prompt":"A kiosk assistant reports: correct refusals 100% on the unanswerable questions, citations valid on every answer. What else must the report show before anyone trusts it?","options":[{"key":"A","text":"The median and slowest latency of all the answers"},{"key":"B","text":"A model grader's opinion of each answer"},{"key":"C","text":"How many sections the rule book has"},{"key":"D","text":"Its false refusals on answerable questions"}],"correct":[3],"explanation":"An assistant that declines everything has perfect refusals and valid citations, and helps nobody.","misconceptions":["Thinks speed is the next concern, before whether the answerable questions were answered","Assumes a second model's opinion is needed before basic counts are complete","Believes the size of the rule book is a quality measure",""],"lo":["LO6"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day3.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

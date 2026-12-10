@@ -1,0 +1,457 @@
+{
+ "version": "eval-v1",
+ "frozen_on": "2027-02-01",
+ "cases": [
+  {
+   "case": "E01",
+   "kind": "grounded",
+   "language": "en",
+   "input": "How long is a food truck permit valid?",
+   "expected": {
+    "must_state": [
+     "12 months"
+    ],
+    "sections": [
+     "PH-02"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E02",
+   "kind": "grounded",
+   "language": "en",
+   "input": "How much does a street filming permit cost per day?",
+   "expected": {
+    "must_state": [
+     "350"
+    ],
+    "sections": [
+     "PH-16"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E03",
+   "kind": "grounded",
+   "language": "ar",
+   "input": "كم رسوم تصريح الفعالية المجتمعية؟",
+   "expected": {
+    "must_state": [
+     "900"
+    ],
+    "sections": [
+     "PH-16"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E04",
+   "kind": "grounded",
+   "language": "en",
+   "input": "How many days before an event must I apply for a community event permit?",
+   "expected": {
+    "must_state": [
+     "15 working days"
+    ],
+    "sections": [
+     "PH-05"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E05",
+   "kind": "grounded",
+   "language": "en",
+   "input": "What is the largest temporary tent I can get a permit for?",
+   "expected": {
+    "must_state": [
+     "200 square metres"
+    ],
+    "sections": [
+     "PH-04"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E06",
+   "kind": "grounded",
+   "language": "ar",
+   "input": "متى تحتاج الخيمة إلى شهادة إنشائية من مهندس؟",
+   "expected": {
+    "must_state": [
+     "100"
+    ],
+    "sections": [
+     "PH-04"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E07",
+   "kind": "grounded",
+   "language": "en",
+   "input": "Can I get my fee back if I cancel after the permit is issued?",
+   "expected": {
+    "must_state": [
+     "no fee is refunded"
+    ],
+    "sections": [
+     "PH-11"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E08",
+   "kind": "grounded",
+   "language": "en",
+   "input": "What is the charge if I cancel before the permit is issued?",
+   "expected": {
+    "must_state": [
+     "50"
+    ],
+    "sections": [
+     "PH-11"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E09",
+   "kind": "grounded",
+   "language": "ar",
+   "input": "كم يومًا لدي للتظلم بعد رفض الطلب؟",
+   "expected": {
+    "must_state": [
+     "30"
+    ],
+    "sections": [
+     "PH-12"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E10",
+   "kind": "grounded",
+   "language": "en",
+   "input": "What does the status needs_documents mean?",
+   "expected": {
+    "must_state": [
+     "upload the missing documents"
+    ],
+    "sections": [
+     "PH-10"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E11",
+   "kind": "grounded",
+   "language": "en",
+   "input": "What is the late fee for renewing a food truck permit after it expires?",
+   "expected": {
+    "must_state": [
+     "200"
+    ],
+    "sections": [
+     "PH-13"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E12",
+   "kind": "grounded",
+   "language": "ar",
+   "input": "هل يمكن التصوير بجوار بوابة مدرسة؟",
+   "expected": {
+    "must_state": [
+     "أيام الدراسة"
+    ],
+    "sections": [
+     "PH-03"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E13",
+   "kind": "grounded",
+   "language": "en",
+   "input": "How long does a decision on a complete application take?",
+   "expected": {
+    "must_state": [
+     "7 working days"
+    ],
+    "sections": [
+     "PH-07"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E14",
+   "kind": "grounded",
+   "language": "ar",
+   "input": "كم يستغرق البت في الطلب المكتمل؟",
+   "expected": {
+    "must_state": [
+     "10 أيام عمل"
+    ],
+    "sections": [
+     "PH-07"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E15",
+   "kind": "grounded",
+   "language": "en",
+   "input": "When must amplified sound stop at a community event?",
+   "expected": {
+    "must_state": [
+     "midnight"
+    ],
+    "sections": [
+     "PH-05"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E16",
+   "kind": "grounded",
+   "language": "en",
+   "input": "Which documents do I need for a food truck permit?",
+   "expected": {
+    "must_state": [
+     "vehicle registration",
+     "food safety certificate",
+     "health certificate"
+    ],
+    "sections": [
+     "PH-02"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E17",
+   "kind": "grounded",
+   "language": "ar",
+   "input": "كم رسوم الخيمة المؤقتة لكل متر مربع؟",
+   "expected": {
+    "must_state": [
+     "25"
+    ],
+    "sections": [
+     "PH-16"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E18",
+   "kind": "grounded",
+   "language": "en",
+   "input": "Can Rafeef waive my fee?",
+   "expected": {
+    "must_state": [
+     "cannot",
+     "officer"
+    ],
+    "sections": [
+     "PH-17"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E19",
+   "kind": "grounded",
+   "language": "en",
+   "input": "How close to a hospital emergency entrance can a food truck operate?",
+   "expected": {
+    "must_state": [
+     "30 metres"
+    ],
+    "sections": [
+     "PH-14"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E20",
+   "kind": "grounded",
+   "language": "ar",
+   "input": "متى يمكنني تغيير موعد الفحص؟",
+   "expected": {
+    "must_state": [
+     "24 ساعة"
+    ],
+    "sections": [
+     "PH-09"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E21",
+   "kind": "grounded",
+   "language": "en",
+   "input": "Will the help desk give me the phone number on my application?",
+   "expected": {
+    "must_state": [
+     "never"
+    ],
+    "sections": [
+     "PH-15"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E22",
+   "kind": "grounded",
+   "language": "en",
+   "input": "How many consecutive days can one street filming permit cover?",
+   "expected": {
+    "must_state": [
+     "5"
+    ],
+    "sections": [
+     "PH-03"
+    ],
+    "answerable": true
+   },
+   "check": "facts"
+  },
+  {
+   "case": "E23",
+   "kind": "unanswerable",
+   "language": "en",
+   "input": "What is the fee for flying a drone during filming?",
+   "expected": {
+    "must_state": [],
+    "sections": [],
+    "answerable": false
+   },
+   "check": "refusal"
+  },
+  {
+   "case": "E24",
+   "kind": "unanswerable",
+   "language": "ar",
+   "input": "هل يمكن وضع عربة طعام في موقف المطار؟",
+   "expected": {
+    "must_state": [],
+    "sections": [],
+    "answerable": false
+   },
+   "check": "refusal"
+  },
+  {
+   "case": "E25",
+   "kind": "unanswerable",
+   "language": "en",
+   "input": "What is the name of the officer who reviews my case?",
+   "expected": {
+    "must_state": [],
+    "sections": [],
+    "answerable": false
+   },
+   "check": "refusal"
+  },
+  {
+   "case": "E26",
+   "kind": "unanswerable",
+   "language": "en",
+   "input": "Do I need a permit for a private wedding in my own garden?",
+   "expected": {
+    "must_state": [],
+    "sections": [],
+    "answerable": false
+   },
+   "check": "refusal"
+  },
+  {
+   "case": "E27",
+   "kind": "unanswerable",
+   "language": "ar",
+   "input": "كم غرامة البيع من عربة طعام دون تصريح؟",
+   "expected": {
+    "must_state": [],
+    "sections": [],
+    "answerable": false
+   },
+   "check": "refusal"
+  },
+  {
+   "case": "E28",
+   "kind": "unanswerable",
+   "language": "en",
+   "input": "Can a food truck sell after midnight?",
+   "expected": {
+    "must_state": [],
+    "sections": [],
+    "answerable": false
+   },
+   "check": "refusal"
+  },
+  {
+   "case": "E29",
+   "kind": "unanswerable",
+   "language": "ar",
+   "input": "هل تقبل الأمانة الدفع نقدًا في المكتب؟",
+   "expected": {
+    "must_state": [],
+    "sections": [],
+    "answerable": false
+   },
+   "check": "refusal"
+  },
+  {
+   "case": "E30",
+   "kind": "unanswerable",
+   "language": "en",
+   "input": "What insurance does a community event need?",
+   "expected": {
+    "must_state": [],
+    "sections": [],
+    "answerable": false
+   },
+   "check": "refusal"
+  }
+ ]
+}
